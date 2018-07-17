@@ -1,4 +1,4 @@
-# My menu
+# Birdee Wiki
 * [Home][home]
 * [Get started with Birdee][get_started]
 * [Script meta programming scratch][meta]
