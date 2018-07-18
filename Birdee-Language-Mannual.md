@@ -117,11 +117,13 @@ Birdee allows arithmetic(+,-,\*,/,%) and logical operators (&, && ,| , ||) and o
 |  \| |  Bitwise or |  7 |
 |  && |  Logical and |  6 |
 |  \|\| |  Logical or |  5 |
-|  = |  Assignmenr |  4 |
+|  = |  Assignment |  4 |
 
 You can use brackets "()" to change the default precedence.
 
 TBD: explain Logical AND and OR
+
+TBD: explain "==", "==="
 
 For now, we can write a bit more complex programs:
 
@@ -149,9 +151,56 @@ println(v2)
 
 The above funtion concentrate strings "birdee" and " is awesome" and prints out a string "birdee is awesome".
 
-### 2.1.5 Auto type elevation
+### 2.1.5 Auto type conversion
+
+If the types of the operands of an operator do not match, and the operands are both of numeric types (int, uint, float, etc.), Birdee compiler will try to do auto conversion. In an operator expression, the type with a smaller "promotion value" will be converted to the type with a larger "promotion value", and the resulting type of the expression will be the larger "promotion value" type. The promotion values for numeric types are listed below:
+
+|  Type |  Promotion values |
+|byte|-1|
+|int|0|
+|uint|1|
+|long|2|
+|ulong|3|
+|float|4|
+|double|5|
+
+For example, 
+
+```vb
+dim a as byte = 1, dim b as long =3
+b=a+b
+dim c as float=0.1
+dim d = c+b
+```
+
+The above program adds a byte (a) with a long (b). It will first convert the value of "a" to type long, and add with "b", resulting a long-typed value. Similarly, when adding "c" with "b", it will convert "b" to float and the result is in float type, making variable "d" a float variable.
+
+Important note: The assignment operator does not do auto conversion like above! It will try to convert the value on the right of "=" (we call it Rvalue) to the variable on the left of "=" (called Lvalue), disregarding the promotion values.
 
 ### 2.1.4 String literals
+
+We have met string literals in above examples. Characters surrounded by a pair of quotation marks (") is a string literal, which has the type of string. Birdee supports escape characters like "\\n", "\\\\".
+
+Also, Birdee supports raw strings, which will disregard any escape characters. A raw string starts and ends with three apostrophes ('''). You can even have new lines in a raw string.
+
+```vb
+println("Hey\nThis is Birdee!")
+println('''Hey
+This is Birdee!''')
+println('''Hey\nThis is Birdee!''')
+```
+
+The above program will output:
+
+```vb
+Hey
+This is Birdee!
+Hey
+This is Birdee!
+Hey\nThis is Birdee!
+```
+
+Note that the first two string literals is equivalent. The third string literal does not parse the escape character "\\n".
 
 ## 2.2 Comments
 
