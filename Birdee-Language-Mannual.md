@@ -177,7 +177,7 @@ The above program adds a byte (a) with a long (b). It will first convert the val
 
 Important note: The assignment operator does not do auto conversion like above! It will try to convert the value on the right of "=" (we call it Rvalue) to the variable on the left of "=" (called Lvalue), disregarding the promotion values.
 
-### 2.1.4 String literals
+### 2.1.6 String literals
 
 We have met string literals in above examples. Characters surrounded by a pair of quotation marks (") is a string literal, which has the type of string. Birdee supports escape characters like "\\n", "\\\\".
 
@@ -200,7 +200,67 @@ This is Birdee!
 Hey\nThis is Birdee!
 ```
 
-Note that the first two string literals is equivalent. The third string literal does not parse the escape character "\\n".
+Note that the first two string literals are equivalent. The third string literal does not parse the escape character "\\n".
 
-## 2.2 Comments
+## 2.2 Comment
+
+Comments in the source code help you and other programmers to better understand the program. Note that comments are for humans, not for the compiler. The Birdee compiler will ignore the comments in a program when it is compiled. One way to write comments is to use "#", and it will let the compiler to ignore "#" and later characters in the source code until the end of the current line.
+
+```vb
+dim a as int = 3+4  # "a" is an integer with value 7
+println(int2str(a)) # print the value of "a"
+```
+
+To write comments in multiple lines, you should use "##" to mark the start of the comment and use another "##" to mark the end of the comment.
+
+```vb
+## This program computes the value of 3+4,
+and then put the value in the variable "a".
+It finally print the value of "a" ##
+dim a as int = 3+4  
+println(int2str(a))
+```
+
+## 2.3 Function
+
+A function in Birdee is a reusable block of code. To define a function in the top-level, use syntax like:
+
+```vb
+function {function_name} ([ {parameter1} as {type}, {parameter2} as {type}, ... ]) [as  {type}]
+	...
+end [function]
+```
+
+Note that we use symbols to define our syntax: "{ }" means names that you can define and "[ ]" means optional syntax which can be omitted.
+
+A function with a returning value should specify the returning type at the end of the first line of function definition ("[as  {type}]"), while a function without returning value can omit it. A function can have zero or multiple parameters, with each parameter defined by "{parameter} as {type}" in the function definition. The "end" in the last line of the function definition marks the end of the function. To make Birdee look similar with the syntax of Visual Basic, you can write an additional (and optional) "function" word after "end", and the "function" word will be omitted by the compiler.
+
+We have already met some functions like "println" and "int2str". They are functions provided and defined by Birdee.
+
+We first show an example of a function doing addition:
+
+```vb
+function add (a as int, b as int) as int
+	dim c = a + b
+	return c
+end
+
+dim result=add(3,4)
+```
+
+The function "add" takes two parameters, "a" and "b", of integer type and returns an integer. In the body of the function, it adds the two parameters and return the result by the "return" keyword. In the last line, we call the funtion, and save the result in a variable. Note that unlike the code in the top-level, the code in a function will not be executed until the function is called.
+
+To execute a function, use the funtion followed by a pair of brackets, with the parameters filled in, in order. If the funtion returns a value, you can use the function call expression as a value:
+
+```vb
+println(int2str(12345))
+```
+
+In the above example, "int2str(12345)" is a function call expression. The function "int2str" takes the integer "12345" as the input and returns a string of it. So the expression "int2str(12345)" itself is a string, and is used as the input of the function "println", to print the string in the console.
+
+# 3. Flow Control
+
+The syntax introduced till now allows programs to be executed sequentially. But how to let the different parts of the program be executed under different conditions? How to execute some blocks of code for multiple times? The answer is : by flow control!
+
+## 3.1 Conditional Branches
 
