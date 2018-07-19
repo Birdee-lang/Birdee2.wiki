@@ -260,7 +260,87 @@ In the above example, "int2str(12345)" is a function call expression. The functi
 
 # 3. Flow Control
 
-The syntax introduced till now allows programs to be executed sequentially. But how to let the different parts of the program be executed under different conditions? How to execute some blocks of code for multiple times? The answer is : by flow control!
+The syntax introduced till now allows programs to be executed sequentially. But how to let different parts of the program be executed under different conditions? How to execute some blocks of code for multiple times? The answer is by flow control!
 
 ## 3.1 Conditional Branches
 
+### 3.1.1 If
+
+The "if" syntax is used to execute a block of code when the condition is true. The basic syntax is:
+
+```vb
+if {condition} then
+	...
+end [if]
+```
+
+The "{condition}" should be an boolean expression (being true or false), such as "a>0", "a!=b && b>32" and so so. The code within an "if" block will be executed if the condition is true. To mark the end of the block of code, use "end" or "end if". No matter the condition is true or not, the program will continue at the line after "end" or "end if", after the "if" block is executed. The following example checks if the value of "a" is larger than 100. If so, it prints a line "a is larger than 100". The program will always print the value of "a" no matter what value "a" is.
+
+```vb
+if a>100 then
+	println("a is larger than 100")
+end
+println("a is " + int2str(a))
+```
+
+You may want to wirte a program like this: if a condition is true, execute block A; Otherwise, execute block B. You can achieve this by the "if...else..." syntax. For example, we change the above program a little bit: if a is not larger than 100, we also want to print a line "a is no larger than 100":
+
+```vb
+if a>100 then
+	println("a is larger than 100")
+else
+	println("a is no larger than 100")
+end
+println("a is " + int2str(a))
+```
+
+The "else" key word will mark the end of the block to be executed if true, and mark the start of the block to be executed if false.
+
+In many cases, multiple conditions are to be considered. For example, a teacher may want to find the grade from a score. The grades are given according to the following table (assume the scores are integers):
+
+|  Grade |  Score |
+|---|---|
+|A| 90-100|
+|B|75-89|
+|C|60-74|
+|F|0-59|
+
+A Birdee program can be written to solve the problem:
+
+```vb
+function find_grade(score as int) as string
+	if score<=59 then
+		return "F"
+	else
+		if score<=74 then
+			return "C"
+		else
+			if score<=89 then
+				return "B"
+			else
+				return "A"
+			end
+		end
+	end
+end
+```
+
+Yes, "if" blocks can be nested, but the above program is not a elegant way of solving this program. The nested "if...else..." blocks can be simplified by "else if" blocks:
+
+```vb
+function find_grade(score as int) as string
+	if score<=59 then
+		return "F"
+	else if score<=74 then
+		return "C"
+	else if score<=89 then
+		return "B"
+	else
+		return "A"
+	end
+end
+```
+
+The "else if" syntax saves some "end"s and make nested "if" blocks looks better.
+
+## 3.2 Loop
