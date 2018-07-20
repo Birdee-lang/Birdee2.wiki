@@ -202,6 +202,8 @@ Hey\nThis is Birdee!
 
 Note that the first two string literals are equivalent. The third string literal does not parse the escape character "\\n".
 
+TBD: introduce other constants
+
 ## 2.2 Comment
 
 Comments in the source code help you and other programmers to better understand the program. Note that comments are for humans, not for the compiler. The Birdee compiler will ignore the comments in a program when it is compiled. One way to write comments is to use "#", and it will let the compiler to ignore "#" and later characters in the source code until the end of the current line.
@@ -344,3 +346,120 @@ end
 The "else if" syntax saves some "end"s and make nested "if" blocks looks better.
 
 ## 3.2 Loop
+
+### 3.2.1 For Loop
+
+To make a block of code be executed for a specific times, "for loop" can be used. The basic syntax is:
+
+```vb
+for {variable} = {start} to {end}
+	...
+end [for]
+```
+
+The "{variable}" should be any Lvalue in integer type. {start} and {end} are any valid integer expressions. The {variable} will be incremented from {start} to {end} and the block of code in the for loop will be executed for ({end} - {start} + 1) times. If {end} < {start}, the loop will not be executed. The following code will print "hi! From i=1", "hi! From i=2", "hi! From i=3".
+
+```vb
+dim i as int
+for i=1 to 3
+	println("hi! From i=" + int2str(i))
+end
+```
+
+The variable "i" is called loop variable, which is modified by Birdee language every time the body of the loop is executed. Note that internally, Birdee will generate code to increment the loop variable at the end of the loop body and compare the variable against the {end} expression to decide whether to run the loop body again.
+
+You can combine the definition of loop variable with the for loop. For example, you can simply the above example to:
+
+```vb
+for dim i=1 to 3
+	println("hi! From i=" + int2str(i))
+end
+```
+
+However, the loop variables are defined in different scopes in the previous two examples. (What is "scope"? Will explain later.) Keep in mind that if you define a variable in a for loop (in the for ... to ..., or in the body of the loop), the variable can only be used within this particular for loop and is not available outside of it. For example, we add a line in the above example:
+
+```vb
+for dim i=1 to 3
+	println("hi! From i=" + int2str(i))
+end
+println(i+1)  # Compiler will complain here!
+```
+
+Birdee compiler will recognize an error in the last line because variable "i" is only defined within the for loop.
+
+Also note that {start} and {end} are not necessarily constants, they can be variables, function calls or whatever valid integer expressions.
+
+If you do not want to include the {end} value in the for loop, you can use "till" key word instead of "to" key word:
+
+```vb
+for dim i=1 till 3
+	println("hi! From i=" + int2str(i))
+end
+```
+
+The above for loop will be executed twice, with i=1 and then 2.
+
+You may want to jump out of the loop in some cases, where you can use the "break" key word to jump to the next line of the end of the loop:
+
+```vb
+for dim i=1 to 1000
+	println("hi! From i=" + int2str(i))
+	if i==2 then
+		break
+	end
+end
+println("End of the loop")
+```
+
+The "break" key word in the above program will let it jump to the line "println("End of the loop")". The you will see two lines with i=1 and 2 printed in console and a line "End of the loop", after the program is executed.
+
+You can use "continue" key word to skip the rest of the loop body in the current iteration, and continue at the next iteration:
+
+```vb
+for dim i=1 to 3
+	if i==2 then
+		continue
+	end
+	println("hi! From i=" + int2str(i))
+end
+```
+
+The above example will print 2 lines with i=1 and 3. Because when i=2, the loop is skipped.
+
+You cannot use "break" and "continue" outside of loops.
+
+
+# 4. Scope and names
+
+We first introduce a concept: basic block. A basic block is a block of code. The basic block in the highest-level is the top-level code; A simple "if-else" has two basic blocks: one for condition being true and one for condition being false; A for loop itself is a basic block. As you can see, basic blocks may have some children basic blocks.
+
+Scopes defines where a name (for variable/function/class) can be used and is visible to the programmers. Every basic block has one cooresponding scope. When a name (for variable/function/class) is defined, the name will be added into the current basic block's scope. Scopes are maintained in a tree, where a parent scope may have zero or multiple children scopes. There are some simple rules for scopes in Birdee:
+ 1. The code in a child scope can reference all names (for variable/function/class) of its ancestor scopes - In a child basic block, you can use the functions/variables/classes defined in any ancestor basic blocks.
+ 2. The code in a parent scope is unaware of the names in a child basic block - In a parent basic block, you cannot use the variables (or functions, etc.) which is defined in a child basic block. You can define a variable in the parent basic block which have the same name of some variable in the child basic block.
+ 3. In the same scope, defining two variables/functions/classes with the same name is not allowed.
+ 4. In the child scope, it is allowed to define a variable (or function, etc.) which has the same name of some variables (or functions, etc.) in the ancestor scopes.
+ 5. When using a name, if the name is defined in some ancestor scopes or in the current scope, the variable (or function, etc.) defined in the lowest level of scope will be selected.
+
+Note that the parameters of functions can be viewed as defined in the function's scope.
+
+For more explanations, see comments:
+
+```vb
+dim a as int = 2
+function compute(b as int) as int
+	return a*b  # Okay because of rule 1
+end
+
+b=3 # Won't compile! Due to rule 2
+if a==2 then
+	dim c as float=123.2
+end
+c=333.0 # Won't compile! Due to rule 2
+
+dim a as string # Won't compile! Due to rule 3
+
+function show(b as int)
+	dim a = "hi"  # Okay because of rule 4
+	println(a + int2str(b))  # Okay because of rule 5, the definition in the current scope is selected
+end
+```
