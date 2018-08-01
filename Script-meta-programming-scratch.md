@@ -6,7 +6,7 @@ C++: 100+ LOC?
 
 Birdee:
 ```vb
-class tuple<T... as class>
+class tuple[T... as class]
 	{{
 		i=0
 		for type in T:
@@ -16,7 +16,7 @@ end
 ```
 
 
-tuple\<int,long> is
+tuple[int,long] is
 
 ```vb
 class tuple
@@ -35,8 +35,7 @@ Java: runtime reflection - overhead
 Birdee:
 
 ```vb
-template <T as class>
-function obj2json(obj as T) as string
+function obj2json[T](obj as T) as string
 	dim js as json=new json
 	{{
 		for field in T.fields:
