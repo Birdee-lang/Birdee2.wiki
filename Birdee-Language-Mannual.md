@@ -464,7 +464,7 @@ function show(b as int)
 end
 ```
 
-## 5. Array
+# 5. Array
 
 An array is an ordered collection of values in the same type. To use an array type, you can append "[]" to other types and you will get a array of that type. See example:
 
@@ -495,13 +495,13 @@ new {type}[ {number_of_elements} ]
 For example, to create an array of integer with 10 elements:
 
 ```vb
-dim arr as int[] = new int[10]
+dim arr as int[] = new int * 10
 ```
 
 To create an [10x20] array of float, you can:
 
 ```vb
-dim arr2 as float[][] = new float [10][20]
+dim arr2 as float[][] = new float * 10, 20
 ```
 
 Finally, you can access the array by "[ ]":
@@ -517,16 +517,16 @@ Note that surrounded by "[ ]" is the index of the array element you want to acce
 The array variable is a reference to the array, not the array itself. So the following code:
 
 ```vb
-dim arr as int[] = new int[10]
-dim arr2 as int[] = new int[10]
+dim arr as int[] = new int * 10
+dim arr2 as int[] = new int * 10
 arr2 = arr
 ```
 
 will not copy the array of 10 elements to "arr2", but make the variable "arr2" points to the same array of "arr". So if we assign a value to an element of "arr", you can find the change by the variable "arr2", because both variables points to the same array!
 
 ```vb
-dim arr as int[] = new int[10]
-dim arr2 as int[] = new int[10]
+dim arr as int[] = new int * 10
+dim arr2 as int[] = new int * 10
 arr2 = arr
 arr[3] = 123
 println(int2str(arr2[3])) # you will see "123"
@@ -537,7 +537,234 @@ Also note that variables for classes are also references. The same effect an occ
 You can access some properties of an array by:
 
 ```vb
-dim arr as int[] = new int[10]
+dim arr as int[] = new int * 10
 println("The number of elements is " + arr.length()) #arr.length() gets the # of elements
 dim ptr as pointer = arr.getRaw()                    #arr.getRaw() gets the native pointer of the array
 ```
+
+# 6. Class
+
+## 6.1 Basic definitions
+
+A class is a structed collection of data. Related variables can be contained into a class. To define a class, use the below syntax:
+
+```vb
+class {class_name}
+	...
+end [class]
+```
+
+The body of a class ("..." in above syntax) can be declaration of member variables and member functions.
+To define a member varibale, use the below syntax within the "class ... end":
+
+```vb
+public {variable_name} as {type}
+```
+
+or 
+
+```vb
+private {variable_name} as {type}
+```
+
+Note: current version of Birdee does not allow assigning initial values to the member variables. 
+
+The "public" and "private" keywords specifies the access modifier to the variable. We will discusses about it a bit later. Now we write our first class:
+
+```vb
+class bird
+	public name as string
+	public weight as float
+end
+```
+
+The class describes a bird with its name and its weight. You cannot use the member varibales until you create an instance of the class. To create an instance of "bird" class, use "new" keyword outside of the class:
+
+```vb
+dim mybird as bird = new bird
+mybird.name = "Birdee"
+mybird.wright = 2.3
+println(mybird.name)
+```
+
+The member variables can be accessed by a "." after an class instance expression, with the name of the member variable.
+The above example creates an instance of class "bird" and assign it to a varable "mybird" (Note that the class name can be used as a type!). The example then assign the member variables of "mybird". The member variables belows to the instances of the class. Thus, you cannot use them without a reference to an instance.
+
+## 6.2 Explanations of some terminologies
+
+### 6.2.1 Class v.s. Class Instance v.s. Object
+
+As defined above, a class is the definition of a structured data. A class (for example, "bird" class) is a type for some data.
+
+Class instance is a piece of concrete data of some class. "string" is a class, and a string in Birdee "1234" is a class instance of string. Class instances are sometimes called "Objects".
+
+Note that different instances of a class are independent with each other. Assigning the member variable of one instance will not affect the same member variable of others. 
+
+### 6.2.2 Member variables & fields
+
+They have the same meaning.
+
+### 6.2.3 Member functions & methods
+
+They have the same meaning.
+
+### 6.2.4 Reference
+
+Once an object is allocated in memory, how can you find it and operate on it? The answer is by "reference". A reference points to a instance of class (or an array). Variables of class/array types holds the references to the instances in the memory (e.g. dim mybird as bird). So coping variables of class/array types copies the references to the instances, instead of copying the object/array theirselves.
+
+
+## 6.3 Member functions
+
+Member functions can be defined within the scope of the class:
+
+```vb
+{access_modifier} function {function_name} ([ {parameter1} as {type}, {parameter2} as {type}, ... ]) [as  {type}]
+	...
+end [function]
+```
+
+It is similar to the definition of normal functions, except that member functions are defined in a class, and there is an "access_modifier" at the beginning of the function. The "access_modifier" can be "public", "private" or omitted (explained later). 
+
+We write a member function in the above "bird" class:
+
+```vb
+class bird
+	public name as string
+	public weight as float
+	public function fly()
+		println("my name is "+ this.name + ". I am flying!")
+	end
+end
+```
+
+You can call "fly" on an instance of "bird" class:
+
+```vb
+dim mybird as bird = new bird
+mybird.name = "Birdee"
+mybird.wright = 2.3
+mybird.fly()
+```
+
+The above example of "bird" class uses a keyword of Birdee "this" to represent the current instance calling the member function (see the line: println("my name is "+ this.name + ". I am flying!") ) . When the member function is called ( mybird.fly() ), "this" will be a reference to the instance pointed by "mybird". "this" keyword cannot be used outside the class definition. Also, in the member functions, to use the member variables, "this" keyword can be omitted. For example "this.name" can be simplified to "name", when name is a member variable of the same class. Also note that for a member function, if there is a local variable (variables defined in the body of a function or in the arguments) having the same name of a member variable, using the name will result in using the local variable. To use the member variable have a conflicting name, use "this.XXXXX" instead. (XXXXX is the conflicting name).
+
+Note that the member functions cannot be accessed without an instance.
+
+## 6.4 Access modifier
+
+We will finally explain what is "private" and "public" in front of the member variables and functions. If a member variable or function is defined "private", no one can access it unless it is a member function of the same class, for example:
+
+
+```vb
+class bird
+	public name as string
+	public weight as float
+	private secret_name as string
+end
+
+dim mybird as bird = new bird
+mybird.secret_name="sadas"
+```
+
+The above code will not compile, because "secret_name" is a private member. Access control (making members private/public) is useful when you have some internal variables or functions that you do not want other people to have access to. But remind that a member function can always access all members of the same class, regardless of being private or public.
+
+Note that a member function's access modifier can be omitted when defining it, and the access is set to "public" by default.
+
+## 6.5 New with initialization
+
+We can now create instances by "new". But what if we want to initialze the object while creating it? The syntax of "New with initialization" can be use.
+
+```vb
+new {class_name}.{method_name}([arg1,arg2,....])
+```
+
+The class_name is the name of the class of the instance to be created. The method_name is the member function name to be called after the creation of the object. The function should be a public function. Here is an example:
+
+```vb
+class bird
+	public name as string
+	public weight as float
+	public void init(name as string, weight as float)
+		this.name=name
+		this.weight=weight
+	end
+end
+
+dim mybird as bird = new bird.init("birdee",2.13)
+```
+
+The above example creating and initializing a "bird" object is equivalent to:
+
+```vb
+dim mybird as bird = new bird
+mybird.init("birdee",2.13)
+```
+
+Note: the "New with initialization" will discard the return value of the called function and will always return the created instance.
+
+## 6.6 Operator overload
+
+Operator overload means you can apply basic operators (like +,-,\*,/,...) on you own class and define your classes' own behavior on them.
+
+We are acutally familar with the use of operator overload, which is used in "+" operator of string. (Don't forget that "string" is simply a class defined by Birdee!). We can use "+" to concentrate two strings:
+
+```vb
+println("string A" + "string B")
+```
+
+There is no magic in it and Birdee implements it using operator overload.
+
+To overload operator "+", you must define a special member function "\_\_add\_\_" in your class:
+
+```vb
+class complex
+	public real as double
+	public imaginary as double
+
+	public complex __add__(complex other)
+		return new complex.set(this.real + other.real, this.imaginary + other.imaginary)
+	end
+
+	public void set(real as double,imaginary as double)
+		this.real=real
+		this.imaginary=imaginary
+	end
+end
+
+dim v1 = new complex.set(1,3), v2 = new complex.set(2,4)
+dim v3 = v1 + v2
+println(double2str(v3.real))
+```
+
+The above example defines a complex number class. It overloads "+" by the function "\_\_add\_\_". The function accepts another "complex" object and creates a new complex object as the result. It then creates two complex numbers (1,3) and (2,4), add them and store in variable "v3" and print the real part of the result. The line "dim v3 = v1 + v2" will be equivalent to:
+
+```vb
+dim v3 = v1.__add__(v2)
+```
+
+There are other operators can be overloaded. The operators and the functions to implement are listed in the below table:
+
+|  Operator |  Function Name to implement |
+|---|---|
+|+|\_\_add\_\_|
+|-|\_\_sub\_\_|
+|*|\_\_mul\_\_|
+|/|\_\_div\_\_|
+|%|\_\_mod\_\_|
+|==|\_\_eq\_\_|
+|>=|\_\_ge\_\_|
+|<=|\_\_le\_\_|
+|>|\_\_gt\_\_|
+|<|\_\_lt\_\_|
+|\|\||\_\_logic_or\_\_|
+|\||\_\_or\_\_|
+|&&|\_\_logic_and\_\_|
+|&|\_\_and\_\_|
+|^|\_\_xor\_\_|
+|!|\_\_not\_\_|
+
+
+For a class object, if an operator is applied on it, the corresponding method will be called. If the method is not defined or it is private, a compile error will be raised.
+
+For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?" is any binary operators, is equivalent to "A.\_\_XXXX\_\_(B)", where "\_\_XXXX\_\_" is the corresponding method. For overloaded unary operators (operators with one operand), using them is equivalent to "A.\_\_XXXX\_\_()", where "\_\_XXXX\_\_" is the corresponding method.
+
