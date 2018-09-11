@@ -721,11 +721,11 @@ class complex
 	public real as double
 	public imaginary as double
 
-	public complex __add__(complex other)
+	public function __add__(complex other) as complex
 		return new complex.set(this.real + other.real, this.imaginary + other.imaginary)
 	end
 
-	public void set(real as double,imaginary as double)
+	public function set(real as double,imaginary as double)
 		this.real=real
 		this.imaginary=imaginary
 	end
