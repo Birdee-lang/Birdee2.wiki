@@ -1,0 +1,13 @@
+Birdee compiler can be invoked by command line. The executable file of Birdee compiler should be "birdeec" or "birdeec.exe".
+
+The accepted arguments are listed in the following table. Note that the "[..]" means a user input string.
+
+|Arugment|Alias|Optional?|Explanations|
+|---|---|---|---|
+| -i [file_name]| N/A | Required | The input source file path|
+| -o [file_name]|  N/A | Required | The output file path|
+| -s | --script | Optional | Treat the input source file as a python generative script |
+| -e  | N/A | Optional | Put the top-level code in a function called "main" instead of "{modulename}.main"|
+| N/A | --corelib | Optional | Prevent the compiler from auto importing the core Birdee modules for the source code|
+| N/A | --printir | Optional | Print the LLVM IR to stderr after compilation |
+| -p [prefix] | N/A | Optional | Prepend a prefix for each global symbols of the compiled object file |
