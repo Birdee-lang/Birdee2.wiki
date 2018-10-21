@@ -29,7 +29,7 @@ In this section, the basic syntax the Birdee will be explained to build more com
 
 ## 2.1 Variables and expressions
 
-Variables are holders for data. They have types specified when they are defined. There are basic types in Birdee, which include boolean, byte (8-bit signed integer), int (32-bit signed integer), long (64-bit signed integer), uint (32-bit unsigned integer), ulong (64-bit unsigned integer), float (32-bit float-point number), double (64-bit float-point number) and pointer (native pointer type). Complex types like array and class will be explained later. (Note: the class type "string" is one of the most commonly used class in Birdee, and we have already used it in our "hello world" example!)
+Variables are holders for data. They have types specified when they are defined. There are basic types in Birdee, which include boolean (true/false), byte (8-bit signed integer), int (32-bit signed integer), long (64-bit signed integer), uint (32-bit unsigned integer), ulong (64-bit unsigned integer), float (32-bit float-point number), double (64-bit float-point number) and pointer (native pointer type). Complex types like array and class will be explained later. (Note: the class type "string" is one of the most commonly used class in Birdee, and we have already used it in our "hello world" example!)
 
 ### 2.1.1 Variables definitions 
 
@@ -111,7 +111,8 @@ Birdee allows arithmetic(+,-,\*,/,%) and logical operators (&, && ,| , ||) and o
 |  <= |  Less than or equal |  11 |
 |  == |  Value equal |  10 |
 |  != |  Value not equal |  10 |
-|  === |  Compare equal (for class objects) |  10 |
+|  === |  Reference equal (for class objects/arrays) |  10 |
+|  !== |  Reference not equal (for class objects/arrays) |  10 |
 |  & |  Bitwise and |  9 |
 |  ^ |  Bitwise xor |  8 |
 |  \| |  Bitwise or |  7 |
@@ -123,7 +124,7 @@ You can use brackets "()" to change the default precedence.
 
 TBD: explain Logical AND and OR
 
-TBD: explain "==", "==="
+For value types (integers, floats, pointers, ...), the operators "==" and "===" are equivalent (so are "!=" and "!=="). For references (class objects and arrays), the operators "==" and "!=" call the methods "__eq__" and "__ne__" of the left hand side object and use the right hand side object as the parameter, which compare whether the value of objects are equal. The operators "===" and "!==" only compares the references themselves.
 
 For now, we can write a bit more complex programs:
 
@@ -156,6 +157,7 @@ The above funtion concentrate strings "birdee" and " is awesome" and prints out 
 If the types of the operands of an operator do not match, and the operands are both of numeric types (int, uint, float, etc.), Birdee compiler will try to do auto conversion. In an operator expression, the type with a smaller "promotion value" will be converted to the type with a larger "promotion value", and the resulting type of the expression will be the larger "promotion value" type. The promotion values for numeric types are listed below:
 
 |  Type |  Promotion values |
+|---|---|
 |byte|-1|
 |int|0|
 |uint|1|
@@ -428,6 +430,23 @@ The above example will print 2 lines with i=1 and 3. Because when i=2, the loop 
 
 You cannot use "break" and "continue" outside of loops.
 
+### 3.2.2 While Loop
+
+The "while" loop will execute a block of code repeatedly until a condition becomes "false". The syntax of it is:
+
+```vb
+while {condition}
+   ...
+end [while]
+```
+
+The "condition" should be an boolean-typed expression. Here we present an example for printing strings from a "black box". Assume that the "black box" contains some strings and you can call "get" function to fetch a string from the box, and you can call "has_next" function (which returns a boolean value) to find whether there are any strings in the black box. 
+
+```vb
+while has_next()
+    println(get())
+end
+```
 
 # 4. Scope and names
 
@@ -438,7 +457,7 @@ Scopes defines where a name (for variable/function/class) can be used and is vis
  2. The code in a parent scope is unaware of the names in a child basic block - In a parent basic block, you cannot use the variables (or functions, etc.) which is defined in a child basic block. You can define a variable in the parent basic block which have the same name of some variable in the child basic block.
  3. In the same scope, defining two variables/functions/classes with the same name is not allowed.
  4. In the child scope, it is allowed to define a variable (or function, etc.) which has the same name of some variables (or functions, etc.) in the ancestor scopes.
- 5. When using a name, if the name is defined in some ancestor scopes or in the current scope, the variable (or function, etc.) defined in the lowest level of scope will be selected.
+ 5. When resolving a name, if the name is defined in some ancestor scopes or in the current scope, the variable (or function, etc.) defined in the lowest level of scope will be selected.
 
 Note that the parameters of functions can be viewed as defined in the function's scope.
 
@@ -752,6 +771,7 @@ There are other operators can be overloaded. The operators and the functions to 
 |/|\_\_div\_\_|
 |%|\_\_mod\_\_|
 |==|\_\_eq\_\_|
+|!=|\_\_ne\_\_|
 |>=|\_\_ge\_\_|
 |<=|\_\_le\_\_|
 |>|\_\_gt\_\_|
@@ -768,3 +788,18 @@ For a class object, if an operator is applied on it, the corresponding method wi
 
 For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?" is any binary operators, is equivalent to "A.\_\_XXXX\_\_(B)", where "\_\_XXXX\_\_" is the corresponding method. For overloaded unary operators (operators with one operand), using them is equivalent to "A.\_\_XXXX\_\_()", where "\_\_XXXX\_\_" is the corresponding method.
 
+# 6. Modules and Imports
+
+TBD
+
+# 7. Templates
+
+TBD
+
+# 8. Compile-time scripts 
+
+TBD
+
+# Pointers
+
+TBD
