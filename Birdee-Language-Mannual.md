@@ -790,11 +790,196 @@ For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?
 
 # 6. Modules and Imports
 
-TBD
+Birdee programs can be encapsulated into modules. A module is a collection of functions, classes and global variables that can be invoked and used by other Birdee code. A similar concept for Birdee's module is the object files in C/C++ compilation systems. The main difference is that Birdee's modules contains metadata to describe the prototype of the exported functions, the definitions of the classes and the types of the exported variables in the module, while in C/C++, an object file is just a collection of code and variable, and users must write a header file or explicitly declare the variables and functions with "extern" keyword. Such header files are no longer needed in Birdee.
+
+When a Birdee program is compiled by the "birdeec" compiler, the source code will be converted into a module, which consists of an object file (which can be linked with C/C++ object files) and a metadata file (\*.bmm file. "bmm" represents "Birdee Module Metadata") which describes the variables, classes and functions of the module. To use a module that already exists, users can use "import" keyword in the Birdee code. Note that a module can "import" multiple existing modules and all "import" should be writted in the beginning of the Birdee code before any other top level code. The the functions, the classes and the variables in the top-level of a module are called symbols. After importing a module, the symbols can be used in the current Birdee module. 
+
+There are 4 ways to import a external module.
+
+## 6.1 Module Import
+
+The first form of syntax is:
+
+```java
+import {module_name}
+```
+
+The "module_name" is composed of directory names separated by dots ("."). The Birdee compiler will search the local file system for the module to be imported using the path provided by the "module_name". There are two ways setting the root path of searching the modules. One way is to set the "BIRDEE_HOME" environment variable in the operation system. The compiler will search "BIRDEE_HOME\bin\lib" for the target module. Another way is to set a module search path in the command line arguments for "birdeec" with "-l" switch. The compiler will first try to find the target module with root directory set by the command line arguments, then by the "BIRDEE_HOME" environment variable. For example, if the "BIRDEE_HOME" is set as "/home/menooker/birdee" and we have a "-l /sourcecode/mylib" argument in the command line, to resolve the code "import sys.net.socket" (let's assume there exists such a module), the compiler will first find "/sourcecode/mylib/sys/net/socket.bmm". If it does not exists, "/home/menooker/birdee/bin/lib/sys/net/socket.bmm" will be searched.
+
+After importing with this syntax, users can use "{module_name}.{symbol_name}" to access the variables, functions or classes in the module. For example, 
+```vb
+import sys.net.socket
+sys.net.socket.connect("192.168.0.1",999)
+```
+
+The "{module_name}.{symbol_name}" is called qualified name of a symbol. Please note that unfortunately, the module we are talking about here has not been implemented yet.
+
+## 6.2 Symbol Import
+
+The second form of syntax is:
+
+```java
+import {module_name}:{symbol_name}
+```
+
+This form of import will do "module import" just as the last section does. In addition, it will import a symbol name of a variable, function or class from the target module. Users can simply use "symbol_name" to access the the symbol instead of the long qualified name. For example
+
+```vb
+import sys.net.socket:connect
+connect("192.168.0.1",999)
+```
+
+## 6.3 All Symbols Import
+
+All symbols import will do "Symbol Import" on all symbols of the target module. The syntax is:
+
+```java
+import {module_name}:*
+```
+
+After all symbols import, the variables, functions and classes can be accessed using the names instead of qualified names. For example
+
+```vb
+import sys.net.socket:*
+connect("192.168.0.1",999)
+```
+
+## 6.4 Auto Import
+
+The compiler will automatically import all symbols from some core modules of Birdee, such as "birdee.bmm". "birdee.bmm" contains the core features like "string", "println".
+
+
+Note that if a module is imported by any syntax above, the top-level code of the imported library will be executed exactly once.
 
 # 7. Templates
 
-TBD
+We explain the use of templates with the following example. Assume we have a function doing addition on int:
+
+```vb
+function add(a as int, b as int) as int
+	return a+b
+end
+```
+
+What if we want a function adding floats? We may re-write an similar function:
+
+```vb
+function add(a as float, b as float) as float
+	return a+b
+end
+```
+
+What if we want a function adding strings, or custom class objects? Writing so many functions that is almost the same? We can use templates!
+
+## 7.1 Function Templates
+
+Templates can define more general version of functions. To define a function template, users should use the syntax:
+
+```vb
+function {function_name}[{placeholder1},{placeholder2},...]({arguments}) as {return type}
+	...
+end
+```
+
+The difference between normal functions and function templates is that function templates has "[...]" part for the template arguments. Here is an example for adding two paramters:
+
+```vb
+function add[T](a as T, b as T) as T
+	return a+b
+end
+```
+
+In the function header, we declare a placeholder for typename as "T", and we can use the placeholder as a type in the rest part of the function. To use the template function, add "[...]" to the function name to give the parameters to the placeholders. For example:
+
+```vb
+add[int](1 , 3)
+add[string]("haha","yoyo")
+add[float](1.2 , 3.4)
+```
+
+In addition, the placeholder in the function template can be actual constant values rather than typenames. As is shown above, to declare a typename placeholder, users need to insert an identifier in the "[...]" of the function header. Similarly, declare a constant value placeholder, insert "{identifier} as {type}" into "[...]". Note that Birdee only support basic types (integers/floats) and string as the type of constant value placeholder. For example, we modifier the template above a little:
+
+```vb
+function add[T,offset as int](a as T, b as T) as T
+	return a+b+offset
+end
+```
+
+We add a constant value placeholder "offset", and use it in the returned expression. Then we use it with:
+
+```vb
+add[int,3](1 , 3)
+add[float,66](1.2 , 3.4)
+```
+
+However, the code "add\[string,123\]("haha","yoyo")" will not compile, since adding an integer to a string is not allowed. Also note that the arguments to the constant value placeholders can only be literal numbers/strings, such as "12.34" or 12.34.
+
+Members functions of a class can also be a template:
+
+```vb
+class myclass
+	private value as int
+	public function add[T](v as T)
+		value = value + v
+	end
+end
+```
+
+## 7.2 Class Templates
+
+Similarly, one can define a class template with syntax:
+
+```vb
+class {class_name}[{placeholder1},{placeholder2},...]
+	...
+end
+```
+
+The placeholders can be similarly used in the scope of the class. Here is an example for a class for linked list:
+
+```vb
+class list[T]
+	public head as list_node[T]
+	public tail as list_node[T]
+	public function push_back(v as T)
+		dim node=new list_node[T]
+		node.v=v
+		node.next=null
+		if head===null then
+			head=node
+			tail=node
+		else
+			tail.next=node
+			tail=node
+		end
+	end
+	public function create()
+		head=null
+		tail=null
+	end
+end
+
+class list_node[T]
+	public v as T
+	public next as list_node[T]
+end
+```
+
+You can use it with:
+
+```vb
+dim mylist = new list[string]:create()
+mylist.push_back("hi")
+println(mylist.tail.v)
+```
+
+Note that "list\[string\]" and "list\[int\]" are different types and not related.
+
+## 7.3 Notes on Templates
+
+Once users gives arugments to the templates's placeholders, the compiler will instantiate an instance of the templates. The template instance will be created only once for the same arugments to the placeholders in the same module. An instance of template will create an indenpendent segment of code and data structures that is not shared by other instances.
+
+The whole source code for the templates will be copied into the metadata file of the module after compiled, for the use of other modules.
 
 # 8. Compile-time scripts 
 

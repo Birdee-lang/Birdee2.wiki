@@ -7,11 +7,11 @@ C++: 100+ LOC?
 Birdee:
 ```vb
 class tuple[T... as class]
-	{{
+	{@
 		i=0
 		for type in T:
-			compile(f"public v{i} as {type}")
-	}}
+			class_body(f"public v{i} as {type}")
+	@}
 end
 ```
 
@@ -37,10 +37,10 @@ Birdee:
 ```vb
 function obj2json[T](obj as T) as string
 	dim js as json=new json
-	{{
+	{@
 		for field in T.fields:
-			compile(f"js.add_key_value('{field}',obj.{field})")
-	}}
+			expr(f"js.add_key_value('{field.name}',obj.{field.name})")
+	@}
 	return js.getstring()
 end
 ```
@@ -55,12 +55,12 @@ end
 		selfclass=get_current_class()
 		for field in selfclass.fields:
 			type=field.type
-			if field.access=="private":
-				compile(f'''
-					public function get{field}() as {type}
+			if field.access==AccessModifier.PRIVATE:
+				class_body(f'''
+					public function get_{field}() as {type}
 						return {field}
 					end
-					public function set{field}(f as {type})
+					public function set_{field}(f as {type})
 						{field}=f
 					end				
 				''')
