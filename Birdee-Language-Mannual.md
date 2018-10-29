@@ -741,7 +741,7 @@ class complex
 	public imaginary as double
 
 	public function __add__(complex other) as complex
-		return new complex.set(this.real + other.real, this.imaginary + other.imaginary)
+		return new complex:set(this.real + other.real, this.imaginary + other.imaginary)
 	end
 
 	public function set(real as double,imaginary as double)
@@ -750,7 +750,7 @@ class complex
 	end
 end
 
-dim v1 = new complex.set(1,3), v2 = new complex.set(2,4)
+dim v1 = new complex:set(1,3), v2 = new complex:set(2,4)
 dim v3 = v1 + v2
 println(double2str(v3.real))
 ```
