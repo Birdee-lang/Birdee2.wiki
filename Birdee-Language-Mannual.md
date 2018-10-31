@@ -14,8 +14,10 @@ Then compile it with command:
 
 ```shell
 birdeec -i hello.bdm -o hello.o -e
-gcc -o hello hello.o birdee.o libBirdeeRuntime.a
+gcc -o hello hello.o birdee.o libBirdeeRuntime.a -lgc
 ```
+ 
+More command line options for "birdeec" can be found [here](https://github.com/Menooker/Birdee2/wiki/Compiler-command-line-mannual).
 
 Now we have our first Birdee program compiled in file "hello". Run it by:
 
@@ -597,7 +599,7 @@ class bird
 end
 ```
 
-The class describes a bird with its name and its weight. You cannot use the member varibales until you create an instance of the class. To create an instance of "bird" class, use "new" keyword outside of the class:
+The class describes a bird with its name and its weight. You cannot use the member varibales until you create an instance of the class. To create an instance of "bird" class, use "new" keyword:
 
 ```vb
 dim mybird as bird = new bird
@@ -720,6 +722,26 @@ mybird.init("birdee",2.13)
 ```
 
 Note: the "New with initialization" will discard the return value of the called function and will always return the created instance.
+
+When the class has a "\_\_init\_\_" method defined in the class body, users can use "New with initialization" in a simpler way. The following code:
+
+```vb
+dim obj = new SomeClass("hi")
+```
+
+will create an new instance of class SomeClass and call obj.\_\_init\_\_("hi") for initialization. 
+
+If the "\_\_init\_\_" method has no arguments, users can further save the "(..)" for calling "\_\_init\_\_":
+
+```vb
+class SomeClass
+    public function __init__()
+    end
+end
+dim obj = new SomeClass   #__init__ will be called here.
+```
+
+Note that "\_\_init\_\_" must be a public function in the class.
 
 ## 6.6 Operator overload
 
