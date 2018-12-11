@@ -11,3 +11,4 @@ The accepted arguments are listed in the following table. Note that the "[..]" m
 | N/A | --corelib | Optional | Prevent the compiler from auto importing the core Birdee modules for the source code|
 | N/A | --printir | Optional | Print the LLVM IR to stderr after compilation |
 | -p [prefix] | N/A | Optional | Prepend a prefix for each global symbols of the compiled object file |
+| N/A | --print-import | Optional | Don't compile the whole file. Print the imported module names and currently compiled module to stdout only. Cannot be used with "-s" switch |
