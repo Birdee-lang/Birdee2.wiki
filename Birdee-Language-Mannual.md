@@ -804,7 +804,7 @@ The first form of syntax is:
 import {module_name}
 ```
 
-The "module_name" is composed of directory names separated by dots ("."). The Birdee compiler will search the local file system for the module to be imported using the path provided by the "module_name". There are two ways setting the root path of searching the modules. One way is to set the "BIRDEE_HOME" environment variable in the operation system. The compiler will search "BIRDEE_HOME\bin\lib" for the target module. Another way is to set a module search path in the command line arguments for "birdeec" with "-l" switch. The compiler will first try to find the target module with root directory set by the command line arguments, then by the "BIRDEE_HOME" environment variable. For example, if the "BIRDEE_HOME" is set as "/home/menooker/birdee" and we have a "-l /sourcecode/mylib" argument in the command line, to resolve the code "import sys.net.socket" (let's assume there exists such a module), the compiler will first find "/sourcecode/mylib/sys/net/socket.bmm". If it does not exists, "/home/menooker/birdee/bin/lib/sys/net/socket.bmm" will be searched.
+The "module_name" is composed of directory names separated by dots ("."). The Birdee compiler will search the local file system for the module to be imported using the path provided by the "module_name". There are two ways setting the root path of searching the modules. One way is to set the "BIRDEE_HOME" environment variable in the operation system. The compiler will search "BIRDEE_HOME\bin\lib" for the target module. Another way is to set a module search path in the command line arguments for "birdeec" with "-l" switch. The compiler will first try to find the target module with root directory set by the command line arguments, then by the "BIRDEE_HOME" environment variable. For example, if the "BIRDEE_HOME" is set as "/home/menooker/birdee" and we have a "-l /sourcecode/mylib" argument in the command line, to resolve the code "import sys.net.socket" (let's assume there exists such a module), the compiler will first find "/sourcecode/mylib/sys/net/socket.bmm". If it does not exists, "/home/menooker/birdee/bin/blib/sys/net/socket.bmm" will be searched.
 
 After importing with this syntax, users can use "{module_name}.{symbol_name}" to access the variables, functions or classes in the module. For example, 
 ```vb
@@ -982,6 +982,13 @@ Once users gives arugments to the templates's placeholders, the compiler will in
 The whole source code for the templates will be copied into the metadata file of the module after compiled, for the use of other modules.
 
 # 8. Compile-time scripts 
+
+You can embed Python scripts in Birdee programs. The scripts are executed in compile time. Generally, the script is used for 
+
+ * generating and compiling Birdee code with compile-time logic
+ * altering the existing Birdee code
+
+Compile-time scripts can completely replace macros and template-based meta-programming. In C++, these two features are useful but with limited functionalities. 
 
 TBD
 
