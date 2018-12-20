@@ -1,3 +1,62 @@
+Table of Contents
+=================
+
+
+
+
+   * [Birdee Language Mannual](#birdee-language-mannual)
+      * [1. Hello world!](#1-hello-world)
+      * [2. Language Basics](#2-language-basics)
+      * [2.1 Variables and expressions](#21-variables-and-expressions)
+         * [2.1.1 Variables definitions](#211-variables-definitions)
+         * [2.1.2 Variable assignment](#212-variable-assignment)
+         * [2.1.3 Operators](#213-operators)
+         * [2.1.4 Operators for class types](#214-operators-for-class-types)
+         * [2.1.5 Auto type conversion](#215-auto-type-conversion)
+         * [2.1.6 String literals](#216-string-literals)
+      * [2.2 Comment](#22-comment)
+      * [2.3 Function](#23-function)
+   * [3. Flow Control](#3-flow-control)
+      * [3.1 Conditional Branches](#31-conditional-branches)
+         * [3.1.1 If](#311-if)
+      * [3.2 Loop](#32-loop)
+         * [3.2.1 For Loop](#321-for-loop)
+         * [3.2.2 While Loop](#322-while-loop)
+   * [4. Scope and names](#4-scope-and-names)
+   * [5. Array](#5-array)
+   * [6. Class](#6-class)
+      * [6.1 Basic definitions](#61-basic-definitions)
+      * [6.2 Explanations of some terminologies](#62-explanations-of-some-terminologies)
+         * [6.2.1 Class v.s. Class Instance v.s. Object](#621-class-vs-class-instance-vs-object)
+         * [6.2.2 Member variables &amp; fields](#622-member-variables--fields)
+         * [6.2.3 Member functions &amp; methods](#623-member-functions--methods)
+         * [6.2.4 Reference](#624-reference)
+      * [6.3 Member functions](#63-member-functions)
+      * [6.4 Access modifier](#64-access-modifier)
+      * [6.5 New with initialization](#65-new-with-initialization)
+      * [6.6 Operator overload](#66-operator-overload)
+   * [6. Modules and Imports](#6-modules-and-imports)
+      * [6.1 Module Import](#61-module-import)
+      * [6.2 Symbol Import](#62-symbol-import)
+      * [6.3 All Symbols Import](#63-all-symbols-import)
+      * [6.4 Auto Import](#64-auto-import)
+   * [7. Templates](#7-templates)
+      * [7.1 Function Templates](#71-function-templates)
+      * [7.2 Class Templates](#72-class-templates)
+      * [7.3 Notes on Templates](#73-notes-on-templates)
+   * [8. Compile-time scripts](#8-compile-time-scripts)
+      * [8.1 Script basics](#81-script-basics)
+      * [8.2 Annotations](#82-annotations)
+      * [8.3 Generative script](#83-generative-script)
+      * [8.4 Error handling](#84-error-handling)
+      * [8.5 Memory management and pointer ownership](#85-memory-management-and-pointer-ownership)
+      * [8.6 Detailed API specification](#86-detailed-api-specification)
+   * [9. Interoperability with C/C  ](#9-interoperability-with-cc)
+      * [9.1 Calling C/C   from Birdee](#91-calling-cc-from-birdee)
+      * [9.2 Calling Birdee from C/C  ](#92-calling-birdee-from-cc)
+
+TOC Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Birdee Language Mannual
 
 Birdee is a static programming language and it adopts part of the syntax from Visual Basic. Birdee allows top-level code, so you don't need to write a "main" function and any code in the top-level will be executed as the main funtion.
