@@ -1317,3 +1317,44 @@ dim p_hi = pointerto(a) # "p_hi = (void*)a" in C++
 You can get the pointer to the "real" data buffer of some of the built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerto on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
 
 ## 9.2 Calling Birdee from C/C++
+
+Birdee variables and functions can be used in C/C++ or other languages. Each Birdee function or variable has a unique name which is composed of "module_name" + "." + "func/variable name". For example, for a module "com.menooker.lib", it has a variable "a" and a function "func\_a". Then the unique name of the variable and the function will be "com.menooker.lib.a" and "com.menooker.lib.func\_a". The unique names for template functions in Birdee are constructed by appending the template parameter to the template names, and using "\[" and "\]" to mark the start and the end of the template parameters, just like how template functions are used in the source code. For example, the unique name of an instance of the function template "add\_2" can be "com.menooker.lib.add\[int,float\]". Unique name is used internally in Birdee compiler. However, in C++ or C, you cannot declare a function name with a dot in it. Birdee use name mangling to transform the unique name of a variable or function to a valid name for C/C++. Mangled unique names are the names of global top-level variables and functions generated in the object file in Birdee. Simple rules are used to mangle a unique name - Replace any:
+
+ * "\_" with "\_\_"
+ * "." with "\_0"
+ * "!" with "\_1"
+ * "\[" with "\_2"
+ * "\]" with "\_3"
+ * "," with "\_4"
+
+For example we have a Birdee module:
+
+```vb
+package com.menooker.lib
+
+function add_2[T1,T2](a as T1,b as T1) as T2
+	return a+b
+end
+
+add_2[int,float] # declare an instance of the function template
+
+dim g_value as int = 10
+```
+
+The unique name "com.menooker.lib.add\_2[int,float]" will be transformed to "com\_0menooker\_0lib\_0add\_\_2\_2int\_4float\_3". Similarly, the unique name "com.menooker.lib.g\_value" will be transformed to "com\_0menooker\_0lib\_0g\_\_value".
+
+Then, in C++ code, you can declare the function and the global variable by:
+
+```c++
+extern "C" void com_0menooker_0lib_0_1main();
+extern "C" float com_0menooker_0lib_0add__2_2int_4float_3 (int,int);
+extern int com_0menooker_0lib_0g__value;
+```
+
+Note 1: If you want to use this C++ declaration in C code, replace extern "C" with "extern".
+
+Note 2: The function with unique name "{module_name}.!main" is the top-level "main function" code for the module. In the above example, we declare a function "com_0menooker_0lib_0_1main" for the top-level code. Remember to call the top-level "main function" code once before using the variables and the functions of the module. If the "main function" is not called, the module's global variables may not be correctly initialized. The top-level code of a Birdee module will call all top-level "main functions" of the modules it imports. So you don't need to manually call all module's top-level "main functions". Instead, you only need to call the "main functions" of several "root" modules. There is no effect to call a top-level "main function" multiple times after the first call to it - the "main function" will do nothing after it is called for the first time. 
+
+
+
+
