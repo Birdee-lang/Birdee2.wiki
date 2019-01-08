@@ -379,7 +379,7 @@ end
 println("a is " + int2str(a))
 ```
 
-You may want to wirte a program like this: if a condition is true, execute block A; Otherwise, execute block B. You can achieve this by the "if...else..." syntax. For example, we change the above program a little bit: if a is not larger than 100, we also want to print a line "a is no larger than 100":
+You may want to wirte a program like this: if a condition is true, execute block A; otherwise, execute block B. You can achieve this by the "if...else..." syntax. For example, we could change the above program a little bit: if a is not larger than 100, we also want to print a line "a is no larger than 100":
 
 ```vb
 if a>100 then
@@ -392,7 +392,7 @@ println("a is " + int2str(a))
 
 The "else" key word will mark the end of the block to be executed if true, and mark the start of the block to be executed if false.
 
-In many cases, multiple conditions are to be considered. For example, a teacher may want to find the grade from a score. The grades are given according to the following table (assume the scores are integers):
+In many cases, multiple conditions should be considered. For example, a teacher may want to find the grade from a score. The grades are given according to the following table (assume the scores are integers):
 
 |  Grade |  Score |
 |---|---|
@@ -401,7 +401,7 @@ In many cases, multiple conditions are to be considered. For example, a teacher 
 |C|60-74|
 |F|0-59|
 
-A Birdee program can be written to solve the problem:
+We can write a Birdee program to solve the problem:
 
 ```vb
 function find_grade(score as int) as string
@@ -421,7 +421,7 @@ function find_grade(score as int) as string
 end
 ```
 
-Yes, "if" blocks can be nested, but the above program is not a elegant way of solving this program. The nested "if...else..." blocks can be simplified by "else if" blocks:
+Yes, "if" blocks can be nested, but the above program is not an elegant way to solve this program. The nested "if...else..." blocks can be simplified by "else if" blocks:
 
 ```vb
 function find_grade(score as int) as string
@@ -443,7 +443,7 @@ The "else if" syntax saves some "end"s and make nested "if" blocks looks better.
 
 ### 3.2.1 For Loop
 
-To make a block of code be executed for a specific times, "for loop" can be used. The basic syntax is:
+To execute a block of code for a specific times, "for loop" can be used. The basic syntax is:
 
 ```vb
 for {variable} = {start} to {end}
@@ -451,7 +451,7 @@ for {variable} = {start} to {end}
 end [for]
 ```
 
-The "{variable}" should be any Lvalue in integer type. {start} and {end} are any valid integer expressions. The {variable} will be incremented from {start} to {end} and the block of code in the for loop will be executed for ({end} - {start} + 1) times. If {end} < {start}, the loop will not be executed. The following code will print "hi! From i=1", "hi! From i=2", "hi! From i=3".
+The "{variable}" should be any Lvalue in integer type. {start} and {end} are any valid integer expressions. The {variable} will increment from {start} to {end} and the block of code in the loop will be executed for ({end} - {start} + 1) times. If {end} < {start}, the loop stop executing. The following code will print "hi! From i=1", "hi! From i=2", "hi! From i=3".
 
 ```vb
 dim i as int
@@ -462,7 +462,7 @@ end
 
 The variable "i" is called loop variable, which is modified by Birdee language every time the body of the loop is executed. Note that internally, Birdee will generate code to increment the loop variable at the end of the loop body and compare the variable against the {end} expression to decide whether to run the loop body again.
 
-You can combine the definition of loop variable with the for loop. For example, you can simply the above example to:
+You can combine the definition of loop variable with the for loop. For example, you can simply modify the above example to:
 
 ```vb
 for dim i=1 to 3
@@ -470,7 +470,7 @@ for dim i=1 to 3
 end
 ```
 
-However, the loop variables are defined in different scopes in the previous two examples. (What is "scope"? Will explain later.) Keep in mind that if you define a variable in a for loop (in the for ... to ..., or in the body of the loop), the variable can only be used within this particular for loop and is not available outside of it. For example, we add a line in the above example:
+However, the loop variables are defined in different scopes in the previous two examples. (What is "scope"? We will explain later.) Keep in mind that if you define a variable in a for loop (in the for ... to ..., or in the body of the loop), the variable can only be used within this particular for loop and is not available outside of it. For example, we add a line in the above example:
 
 ```vb
 for dim i=1 to 3
@@ -478,6 +478,7 @@ for dim i=1 to 3
 end
 println(i+1)  # Compiler will complain here!
 ```
+
 
 Birdee compiler will recognize an error in the last line because variable "i" is only defined within the for loop.
 
@@ -491,9 +492,9 @@ for dim i=1 till 3
 end
 ```
 
-The above for loop will be executed twice, with i=1 and then 2.
+The above for loop will be executed twice, with i=1 and then i=2.
 
-You may want to jump out of the loop in some cases, where you can use the "break" key word to jump to the next line of the end of the loop:
+You may want to jump out of the loop in some cases, where you can use the "break" keyword to jump to the next line of the end of the loop:
 
 ```vb
 for dim i=1 to 1000
@@ -505,9 +506,9 @@ end
 println("End of the loop")
 ```
 
-The "break" key word in the above program will let it jump to the line "println("End of the loop")". The you will see two lines with i=1 and 2 printed in console and a line "End of the loop", after the program is executed.
+The "break" keyword in the above program will let it jump to the line "println("End of the loop")". Then you will see two lines with i=1 and i=2 printed in console and a line "End of the loop", after the program is executed.
 
-You can use "continue" key word to skip the rest of the loop body in the current iteration, and continue at the next iteration:
+You can use "continue" keyword to skip the rest of the loop body in the current iteration, and continue at the next iteration:
 
 ```vb
 for dim i=1 to 3
@@ -518,13 +519,13 @@ for dim i=1 to 3
 end
 ```
 
-The above example will print 2 lines with i=1 and 3. Because when i=2, the loop is skipped.
+The above example will print 2 lines with i=1 and i=3. Because when i=2, the loop is skipped.
 
 You cannot use "break" and "continue" outside of loops.
 
 ### 3.2.2 While Loop
 
-The "while" loop will execute a block of code repeatedly until a condition becomes "false". The syntax of it is:
+The "while" loop will execute a block of code repeatedly until the given condition becomes "false". The syntax of it is:
 
 ```vb
 while {condition}
@@ -532,7 +533,7 @@ while {condition}
 end [while]
 ```
 
-The "condition" should be an boolean-typed expression. Here we present an example for printing strings from a "black box". Assume that the "black box" contains some strings and you can call "get" function to fetch a string from the box, and you can call "has_next" function (which returns a boolean value) to find whether there are any strings in the black box. 
+The "condition" should be a boolean-typed expression. Here we present an example for printing strings from a "black box". Assume that the "black box" contains some strings and you can call "get" function to fetch a string from the box, and you can call "has_next" function (which returns a boolean value) to find whether there are any strings in the black box. 
 
 ```vb
 while has_next()
@@ -542,7 +543,7 @@ end
 
 # 4. Scope and names
 
-We first introduce a concept: basic block. A basic block is a block of code. The basic block in the highest-level is the top-level code; A simple "if-else" has two basic blocks: one for condition being true and one for condition being false; A for loop itself is a basic block. As you can see, basic blocks may have some children basic blocks.
+We first introduce a concept: basic block. A basic block is a block of code. The basic block in the highest-level is the top-level code; A simple "if-else" has two basic blocks: one for condition being true and the other for condition being false; A for loop itself is a basic block. As you can see, basic blocks may have some children basic blocks.
 
 Scopes defines where a name (for variable/function/class) can be used and is visible to the programmers. Every basic block has one cooresponding scope. When a name (for variable/function/class) is defined, the name will be added into the current basic block's scope. Scopes are maintained in a tree, where a parent scope may have zero or multiple children scopes. There are some simple rules for scopes in Birdee:
  1. The code in a child scope can reference all names (for variable/function/class) of its ancestor scopes - In a child basic block, you can use the functions/variables/classes defined in any ancestor basic blocks.
