@@ -690,7 +690,7 @@ class bird
 end
 ```
 
-The class describes a bird with its name and its weight. You cannot use the member varibales until you create an instance of the class. To create an instance of "bird" class, use "new" keyword:
+The class describes a bird with a name and a weight. You cannot use the member variables until you create an instance of the class. To create an instance of "bird" class, use "new" keyword:
 
 ```vb
 dim mybird as bird = new bird
@@ -699,16 +699,16 @@ mybird.wright = 2.3
 println(mybird.name)
 ```
 
-The member variables can be accessed by a "." after an class instance expression, with the name of the member variable.
-The above example creates an instance of class "bird" and assign it to a varable "mybird" (Note that the class name can be used as a type!). The example then assign the member variables of "mybird". The member variables belows to the instances of the class. Thus, you cannot use them without a reference to an instance.
+The member variables can be accessed by a "." after a class instance expression, with the name of the member variable.
+The above example creates an instance of class "bird" and assign it to a variable "mybird" (Note that the class name can be used as a type!). The example then assign the member variables of "mybird". The member variables belongs to the instances of the class. Thus, you cannot use them without a reference to an instance.
 
-## 6.2 Explanations of some terminologies
+## 6.2 Explanations of terminologies
 
 ### 6.2.1 Class v.s. Class Instance v.s. Object
 
-As defined above, a class is the definition of a structured data. A class (for example, "bird" class) is a type for some data.
+As defined above, a class is the definition of structured data. A class (for example, "bird" class) is a type for some data.
 
-Class instance is a piece of concrete data of some class. "string" is a class, and a string in Birdee "1234" is a class instance of string. Class instances are sometimes called "Objects".
+Class instance is a piece of concrete data of some class. "string" is a class, and a string variable is a class instance of string. Class instances are sometimes called "Objects".
 
 Note that different instances of a class are independent with each other. Assigning the member variable of one instance will not affect the same member variable of others. 
 
@@ -722,7 +722,7 @@ They have the same meaning.
 
 ### 6.2.4 Reference
 
-Once an object is allocated in memory, how can you find it and operate on it? The answer is by "reference". A reference points to a instance of class (or an array). Variables of class/array types holds the references to the instances in the memory (e.g. dim mybird as bird). So coping variables of class/array types copies the references to the instances, instead of copying the object/array theirselves.
+Once an object is allocated in memory, how can you find it and operate on it? The answer is by "reference". A reference points to a instance of class (or an array). Variables of class/array types holds the references to the instances in the memory (e.g. dim mybird as bird). So copying variables of class/array types copies the references to the instances, instead of copying the object/array themselves.
 
 
 ## 6.3 Member functions
@@ -735,9 +735,9 @@ Member functions can be defined within the scope of the class:
 end [function]
 ```
 
-It is similar to the definition of normal functions, except that member functions are defined in a class, and there is an "access_modifier" at the beginning of the function. The "access_modifier" can be "public", "private" or omitted (explained later). 
+It is similar to the definition of normal functions, except that member functions are defined inside a class, and there is an "access_modifier" at the beginning of the function. The "access_modifier" can be "public", "private" or omitted (which will be explained later). 
 
-We write a member function in the above "bird" class:
+We can write a member function in the above "bird" class:
 
 ```vb
 class bird
@@ -758,13 +758,13 @@ mybird.wright = 2.3
 mybird.fly()
 ```
 
-The above example of "bird" class uses a keyword of Birdee "this" to represent the current instance calling the member function (see the line: println("my name is "+ this.name + ". I am flying!") ) . When the member function is called ( mybird.fly() ), "this" will be a reference to the instance pointed by "mybird". "this" keyword cannot be used outside the class definition. Also, in the member functions, to use the member variables, "this" keyword can be omitted. For example "this.name" can be simplified to "name", when name is a member variable of the same class. Also note that for a member function, if there is a local variable (variables defined in the body of a function or in the arguments) having the same name of a member variable, using the name will result in using the local variable. To use the member variable have a conflicting name, use "this.XXXXX" instead. (XXXXX is the conflicting name).
+The above example of "bird" class uses a keyword "this" of Birdee to represent the current instance calling the member function (see the line: println("my name is "+ this.name + ". I am flying!") ) . When the member function is called ( mybird.fly() ), "this" will be a reference to the instance pointed by "mybird". "this" keyword cannot be used outside the class definition. Also, in the member functions, to use the member variables, "this" keyword can be omitted. For example "this.name" can be simplified to "name", when name is a member variable of the same class. Also note that for a member function, if there is a local variable (variables defined in the body of a function or in the arguments) having the same name of a member variable, using the name will result in using the local variable. To use the member variable have a conflicting name, use "this.XXX" instead. (XXX is the conflicting name).
 
 Note that the member functions cannot be accessed without an instance.
 
 ## 6.4 Access modifier
 
-We will finally explain what is "private" and "public" in front of the member variables and functions. If a member variable or function is defined "private", no one can access it unless it is a member function of the same class, for example:
+We finally explain what is "private" and "public" in front of the member variables and functions. If a member variable or function is defined "private", no one can access it unless it is a member function of the same class, for example:
 
 
 ```vb
@@ -805,7 +805,7 @@ end
 dim mybird as bird = new bird.init("birdee",2.13)
 ```
 
-The above example creating and initializing a "bird" object is equivalent to:
+The above example creates and initializes a "bird" object, which is equivalent to:
 
 ```vb
 dim mybird as bird = new bird
@@ -838,7 +838,7 @@ Note that "\_\_init\_\_" must be a public function in the class.
 
 Operator overload means you can apply basic operators (like +,-,\*,/,...) on you own class and define your classes' own behavior on them.
 
-We are acutally familar with the use of operator overload, which is used in "+" operator of string. (Don't forget that "string" is simply a class defined by Birdee!). We can use "+" to concentrate two strings:
+We are acutally familar with the use of operator overload, which is used in "+" operator of string. (Don't forget that "string" is simply a class defined by Birdee!). We can use "+" to concatenate two strings:
 
 ```vb
 println("string A" + "string B")
@@ -874,7 +874,7 @@ The above example defines a complex number class. It overloads "+" by the functi
 dim v3 = v1.__add__(v2)
 ```
 
-There are other operators can be overloaded. The operators and the functions to implement are listed in the below table:
+There are other operators that can be overloaded. The operators and functions to implement are listed in the below table:
 
 |  Operator |  Function Name to implement |
 |---|---|
@@ -897,7 +897,7 @@ There are other operators can be overloaded. The operators and the functions to 
 |!|\_\_not\_\_|
 
 
-For a class object, if an operator is applied on it, the corresponding method will be called. If the method is not defined or it is private, a compile error will be raised.
+For a class object, if an operator is applied, the corresponding method will be called. If the method is not defined or it is private, a compile error will be raised.
 
 For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?" is any binary operators, is equivalent to "A.\_\_XXXX\_\_(B)", where "\_\_XXXX\_\_" is the corresponding method. For overloaded unary operators (operators with one operand), using them is equivalent to "A.\_\_XXXX\_\_()", where "\_\_XXXX\_\_" is the corresponding method.
 
@@ -905,7 +905,7 @@ For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?
 
 Birdee programs can be encapsulated into modules. A module is a collection of functions, classes and global variables that can be invoked and used by other Birdee code. A similar concept for Birdee's module is the object files in C/C++ compilation systems. The main difference is that Birdee's modules contains metadata to describe the prototype of the exported functions, the definitions of the classes and the types of the exported variables in the module, while in C/C++, an object file is just a collection of code and variable, and users must write a header file or explicitly declare the variables and functions with "extern" keyword. Such header files are no longer needed in Birdee.
 
-When a Birdee program is compiled by the "birdeec" compiler, the source code will be converted into a module, which consists of an object file (which can be linked with C/C++ object files) and a metadata file (\*.bmm file. "bmm" represents "Birdee Module Metadata") which describes the variables, classes and functions of the module. To use a module that already exists, users can use "import" keyword in the Birdee code. Note that a module can "import" multiple existing modules and all "import" should be writted in the beginning of the Birdee code before any other top level code. The the functions, the classes and the variables in the top-level of a module are called symbols. After importing a module, the symbols can be used in the current Birdee module. 
+When a Birdee program is compiled by the "birdeec" compiler, the source code will be converted into a module, which consists of an object file (which can be linked with C/C++ object files) and a metadata file (\*.bmm file. "bmm" represents "Birdee Module Metadata") which describes the variables, classes and functions of the module. To use a module that already exists, users can use "import" keyword in the Birdee code. Note that a module can "import" multiple existing modules and all "import" should be written at the beginning of the Birdee code before any other top level code. The functions, classes and variables in the top-level of a module are called symbols. After importing a module, the symbols can be used in the current Birdee module. 
 
 There are 4 ways to import a external module.
 
@@ -917,7 +917,7 @@ The first form of syntax is:
 import {module_name}
 ```
 
-The "module_name" is composed of directory names separated by dots ("."). The Birdee compiler will search the local file system for the module to be imported using the path provided by the "module_name". There are two ways setting the root path of searching the modules. One way is to set the "BIRDEE_HOME" environment variable in the operation system. The compiler will search "BIRDEE_HOME/blib" for the target module. Another way is to set a module search path in the command line arguments for "birdeec" with "-l" switch. The compiler will first try to find the target module with root directory set by the command line arguments, then by the "BIRDEE_HOME" environment variable. For example, if the "BIRDEE_HOME" is set as "/home/menooker/birdee" and we have a "-l /sourcecode/mylib" argument in the command line, to resolve the code "import sys.net.socket" (let's assume there exists such a module), the compiler will first find "/sourcecode/mylib/sys/net/socket.bmm". If it does not exists, "/home/menooker/birdee/blib/sys/net/socket.bmm" will be searched.
+The "module_name" is composed of directory names separated by dots ("."). The Birdee compiler will search the local file system for the module to be imported using the path provided by the "module_name". There are two ways setting the root path of searching the modules. One way is to set the "BIRDEE_HOME" environment variable in your OS. The compiler will search "BIRDEE_HOME/blib" for the target module. Another way is to set a module search path in the command line arguments for "birdeec" with "-l" switch. The compiler will first try to find the target module with root directory set by the command line arguments, then by the "BIRDEE_HOME" environment variable. For example, if the "BIRDEE_HOME" is set as "/home/menooker/birdee" and we have a "-l /sourcecode/mylib" argument in the command line, to resolve the code "import sys.net.socket" (let's assume there exists such a module), the compiler will first find "/sourcecode/mylib/sys/net/socket.bmm". If it does not exist, "/home/menooker/birdee/blib/sys/net/socket.bmm" will be searched.
 
 After importing with this syntax, users can use "{module_name}.{symbol_name}" to access the variables, functions or classes in the module. For example, 
 ```vb
@@ -925,7 +925,7 @@ import sys.net.socket
 sys.net.socket.connect("192.168.0.1",999)
 ```
 
-The "{module_name}.{symbol_name}" is called qualified name of a symbol. Please note that unfortunately, the module we are talking about here has not been implemented yet.
+The "{module_name}.{symbol_name}" is called qualified name of a symbol. However, the module we are talking about here has not been implemented yet unfortunately.
 
 ## 6.2 Symbol Import
 
@@ -1002,7 +1002,7 @@ function add[T](a as T, b as T) as T
 end
 ```
 
-In the function header, we declare a placeholder for typename as "T", and we can use the placeholder as a type in the rest part of the function. To use the template function, add "[...]" to the function name to give the parameters to the placeholders. For example:
+In the function header, we declare a placeholder for typename by "T", and we can use the placeholder as a type in the rest part of the function. To use the template function, add "[...]" to the function name to give the parameters to the placeholders. For example:
 
 ```vb
 add[int](1 , 3)
@@ -1025,9 +1025,9 @@ add[int,3](1 , 3)
 add[float,66](1.2 , 3.4)
 ```
 
-However, the code "add\[string,123\]("haha","yoyo")" will not compile, since adding an integer to a string is not allowed. Also note that the arguments to the constant value placeholders can only be literal numbers/strings, such as "12.34" or 12.34.
+However, the code "add\[string,123\]("foo","bar")" will not compile, since adding an integer to a string is not allowed. Also note that the arguments to the constant value placeholders can only be literal numbers/strings, such as "12.34" or 12.34.
 
-Members functions of a class can also be a template:
+Member functions of a class can also be a template:
 
 ```vb
 class myclass
@@ -1040,7 +1040,7 @@ end
 
 ## 7.2 Class Templates
 
-Similarly, one can define a class template with syntax:
+Similarly, one can define a class template with the following syntax:
 
 ```vb
 class {class_name}[{placeholder1},{placeholder2},...]
@@ -1090,13 +1090,13 @@ Note that "list\[string\]" and "list\[int\]" are different types and not related
 
 ## 7.3 Notes on Templates
 
-Once users "call" a template with arugments, the compiler will instantiate an instance of the template. The template instance will be created only once for the same arugments to the placeholders in the same module. An instance of template will create an indenpendent segment of code and data structures that is not shared by other instances.
+Once users "call" a template with arguments, the compiler will instantiate an instance of the template. The template instance will be created only once for the same arguments to the placeholders in the same module. An instance of template will create an independent segment of code and data structures that is not shared by other instances.
 
 The whole source code for the templates will be copied into the metadata file of the module after compiled, for the use of other modules.
 
 # 8. Compile-time scripts 
 
-You can embed Python scripts in Birdee programs. The scripts are executed in compile time and these scripts will NOT be executed in the run time. Generally, the script is used for 
+You can embed Python scripts in Birdee codes. The scripts are executed in compile time and these scripts will NOT be executed in the run time. Generally, the script is used for 
 
  * generating and compiling Birdee code in compile-time
  * altering the existing Birdee code
@@ -1119,7 +1119,7 @@ println(a)
 
 The above is a Birdee program. It can be divided into two parts. The first part is a Python script, which prints a string "hello world". When the program is compiled, the script will be run by the Birdee compiler, and prints the string in the standard output of the compiler itself. The second part is the Birdee code. It defines a variable and prints a string "hey world". This part will be executed in the run time.
 
-What can embeded Python scripts do? You can use them to generate Birdee code and insert the generated code into the place where "{@" and "@}" is. The "{@" and "@}" with the script can serve as a statement, expression or a type specifier. An expression is a piece of code which represents a value, like "1", "add(1,2)", "variable_a". Statements are super-class of expressions. A statement is a line or a block of Birdee code, but not necessarily has a value. For example, "dim a as int", "if a>0 then ...". A type specifier represents a type name and usually appears after "as" key word in Birdee code.
+What can embedded Python scripts do? You can use them to generate Birdee code and insert the generated code into the place where "{@" and "@}" is. The "{@" and "@}" with the script can serve as a statement, expression or a type specifier. An expression is a piece of code which represents a value, like "1", "add(1,2)", "variable_a". Statements are super-class of expressions. A statement is a line or a block of Birdee code, but not necessarily has a value. For example, "dim a as int", "if a>0 then ...". A type specifier represents a typename and usually appears after "as" key word in Birdee code.
 
 To use the script as an expression, see the following example:
 
@@ -1127,7 +1127,7 @@ To use the script as an expression, see the following example:
 dim a as int = {@set_ast(expr("56"))@}
 ```
 
-The script in "{@" and "@}" will generate an expression "56" as an integer and the script will be replaced by this expression when compiled. The functions "set\_ast" and "expr" are built-in functions defined in Birdee compiler's embeded Python interpreter. The Python function "expr" accepts a string and compiles the string as the source code of an expression in Birdee. It returns an AST node for Birdee compiler. (An AST node is an element of the parsed Birdee source code.) The function "set\_ast" takes an AST node as input and make Birdee compiler to insert the AST node at the position of current script in the Birdee source code. Note that in "{@" and "@}", any valid Python code is allowed. You can even use Python3's "input" function to get input from the user when the source code is compiled. You can also define functions in embeded scripts. Note that all Python code in "{@" and "@}" is executed in the same "top level" of Python interpreter. Defining variables in one script will affect all scripts executed later.
+The script in "{@" and "@}" will generate an expression "56" as an integer and the script will be replaced by this expression when compiled. The functions "set\_ast" and "expr" are built-in functions defined in Birdee compiler's embeded Python interpreter. The Python function "expr" accepts a string and compiles the string as the source code of an expression in Birdee. It returns an AST node for Birdee compiler. (An AST node is an element of the parsed Birdee source code.) The function "set\_ast" takes an AST node as input and make Birdee compiler to insert the AST node at the position of current script in the Birdee source code. Note that in "{@" and "@}", any valid Python code is allowed. You can even use Python3's "input" function to get input from the user when the source code is compiled. You can also define functions in embedded scripts. Note that all Python code in "{@" and "@}" is executed in the same "top level" of Python interpreter. Defining variables in one script will affect all scripts executed later.
 
 Next let's see a more complex example:
 
@@ -1153,7 +1153,7 @@ dim stu3 = new student({@counter()@})
 
 In this example, we have created a python function "counter", which generates an increasing integer after each call to it. Then we create 3 instances of "student" class and statically assign IDs to them. Then parameters for the constructor of  "student" class for stu1 to stu3 will be "1", "2" and "3". Note that in C++, it may introduce much more lines of code to implement such compile-time template-based counter.
 
-Statements without values can also be compiled by Birdee's embeded scripts. Instead of using the function "expr", the function "stmt" can be utilized to compile a python string to an AST node. For example:
+Statements without values can also be compiled by Birdee's embedded scripts. Instead of using the function "expr", the function "stmt" can be utilized to compile a python string to an AST node. For example:
 
 ```vb
 dim cmpstr= "hello"
@@ -1168,7 +1168,7 @@ end
 
 The above example can be compiled by Birdee with Python 3.6+. It gets an input from the user and generate an "if" statement block to compare with a Birdee string variable. 
 
-A script in Birdee can be used as a type specifier. Similar to statement and expression generation, you can use the functions "set\_type" and "resolve\_type" in the scripts to use script as a type. "resolve\_type" accepts an string and will compile the string as a type name. It returns a "ResolvedType" object which is an internal representation of a type in Birdee. "set\_type" accepts an "ResolvedType" object and makes the compiler to replace the current script with this type. Here is an example which defines an integer variable using these two functions:
+A script in Birdee can be used as a type specifier. Similar to statement and expression generation, you can use the functions "set\_type" and "resolve\_type" in the scripts to use script as a type. "resolve\_type" accepts a string and will compile the string as a typename. It returns a "ResolvedType" object which is an internal representation of a type in Birdee. "set\_type" accepts an "ResolvedType" object and makes the compiler replace the current script with this type. Here is an example in which defines an integer variable using these two functions:
 
 ```vb
 dim v as {@set_type(resolve_type("int"))@}
@@ -1199,7 +1199,7 @@ The python scripts of Birdee can import existing Python modules by normal "impor
 
 ## 8.2 Annotations
 
-Annotations can be appiled on statements or expressions of Birdee programs. The syntax to use annotation is:
+Annotations can be applied on statements or expressions of Birdee programs. The syntax to use annotation is:
 
 ```vb
 @annotation_name1
@@ -1214,7 +1214,7 @@ or
 @annotation_name expression_or_statement
 ```
 
-In a word, annotations can be used by prepending "@annotation_name" to an expression or statement. The annotation and the annotated code can be separated by a new line or not. You can add multiple annotations to the same part of code (the multiple annotations will be called in the order in the source code). A parsed Birdee program will be translated in the form of AST (Abstract Syntax Tree) form. Each expression or statement is a node of the AST. To process the annotation, in the compile time, the annotated part of code (in the AST node object form) will be applied to the Python function specified by the annotation name. The python function called by an annotation should take an parameter which is an AST node object. We show an example of an annotation that prints the type of the annotated AST node. You should first define or import a python function in an embeded script. Then call it with an annotation in Birdee code.
+In a word, annotations can be used by prepending "@annotation_name" to an expression or statement. The annotation and the annotated code can be separated by a new line or not. You can add multiple annotations to the same part of code (the multiple annotations will be called in the order in the source code). A parsed Birdee program will be translated in the form of AST (Abstract Syntax Tree) form. Each expression or statement is a node of the AST. To process the annotation, in the compile time, the annotated part of code (in the AST node object form) will be applied to the Python function specified by the annotation name. The python function called by an annotation should take a parameter which is an AST node object. We show an example of an annotation that prints the type of the annotated AST node. You should first define or import a python function in an embedded script. Then call it with an annotation in Birdee code.
 
 ```vb
 {@
@@ -1266,13 +1266,13 @@ println(c)
 
 ```
 
-We first define a python function. It accepts a single variable definition (VariableSingleDefAST) or multiple definitions (VariableMultiDefAST) in a line of code. Then for single variable definitions, the function check the initializer expression (node.value) and the variable type (node.resolved_type), and sets the initializer to string expression "(null)" if the variable has no initializer and the variable type is "string". For multiple definitions, the AST node (VariableMultiDefAST) contains a list of VariableSingleDefAST for each of the variable definition. Our function iterates on the the list of contained VariableSingleDefAST to add the initializer. Once again, some fields of the AST node objects are used in this example. We will discuss about their details later. 
+We first define a python function. It accepts a single variable definition (VariableSingleDefAST) or multiple definitions (VariableMultiDefAST) in a line of code. Then for single variable definitions, the function check the initializer expression (node.value) and the variable type (node.resolved_type), and sets the initializer to string expression "(null)" if the variable has no initializer and the variable type is "string". For multiple definitions, the AST node (VariableMultiDefAST) contains a list of VariableSingleDefAST for each of the variable definitions. Our function iterates on the the list of contained VariableSingleDefAST to add the initializer. Once again, some fields of the AST node objects are used in this example. We will discuss about their details later. 
 
 We apply the annotation on a single variable definition "a" and multiple definitions "b" and "c". Since variable "c" already has an initializer, the annotation has no effect on it. For variables "a" and "b", they will have an initial value "(null)" after the annotation has been applied.  
 
 ## 8.3 Generative script
 
-It is an interesting feature that the Birdee compiler itself can be used as an python library. Python programs can use Birdee to generate Birdee programs. We call these python programs "generative scripts". There are two ways to use Birdee in python generative scripts. The first way is to use Birdee compiler in Python interpreter mode. You need to add a switch "-s" to the command line parameter of Birdee compiler to activate this mode. When "-s" switch is given, the compiler will treat the input file as an Python program and run the input script with Python interpreter. The second way to run generative scripts is to simply run the standard python interpreter and import the module "birdeec" in the python code. Note that the Birdee binary library for python binding must be available in Python's library search path. And the library file must be named "birdeec.so" (on linux) or "birdeec.pyd" (on Windows). All APIs used in embeded scripts that are discussed above can also be used in generative scripts. Birdee compiler exposes some APIs that are only available for generative scripts. They are designed for compiler control. Here is an simple example of a generative script.
+It is an interesting feature that the Birdee compiler itself can be used as an python library. Python programs can use Birdee to generate Birdee programs. We call these python programs "generative scripts". There are two ways to use Birdee in python generative scripts. The first way is to use Birdee compiler in Python interpreter mode. You need to add a switch "-s" to the command line parameter of Birdee compiler to activate this mode. When "-s" switch is given, the compiler will treat the input file as an Python program and run the input script with Python interpreter. The second way to run generative scripts is to simply run the standard python interpreter and import the module "birdeec" in the python code. Note that the Birdee binary library for python binding must be available in Python's library search path. And the library file must be named "birdeec.so" (on linux) or "birdeec.pyd" (on Windows). All APIs used in embedded scripts that are discussed above can also be used in generative scripts. Birdee compiler exposes some APIs that are only available for generative scripts. They are designed for compiler control. Here is an simple example of a generative script.
 
 ```python
 from birdeec import *
@@ -1285,13 +1285,13 @@ generate()
 clear_compile_unit()
 ```
 
-To use Birdee as a python library, you must first import the module "birdeec". (Note that for embeded scripts, this module has automatically been imported.) You can compile the top level code by function "top\_level". It accepts a python string of Birdee source code. The function returns nothing, but the top-level code will be stored in the compiler library after "top\_level" is called. Then, you should use function "process\_top\_level" to build the AST of the program and check the potential errors in the source code. The next step is to call function "generate" to generate the target object file. Optionally, if you want to re-use the current python process to compile another Birdee program, you should call the function "clear\_compile\_unit" to clear the internal states of the Birdee compiler library. This function is useful when you need to compile multiple Birdee programs in one script for testing. 
+To use Birdee as a python library, you must first import the module "birdeec". (Note that for embedded scripts, this module has been automatically imported.) You can compile the top level code by function "top\_level". It accepts a python string of Birdee source code. The function returns nothing, but the top-level code will be stored in the compiler library after "top\_level" is called. Then, you should use function "process\_top\_level" to build the AST of the program and check the potential errors in the source code. The next step is to call function "generate" to generate the target object file. Optionally, if you want to re-use the current python process to compile another Birdee program, you should call the function "clear\_compile\_unit" to clear the internal states of the Birdee compiler library. This function is useful when you need to compile multiple Birdee programs in one script for testing. 
 
 Our Birdee compiler project has been using generative scripts to test the features and expected behaviors of the compiler.
 
 ## 8.4 Error handling
 
-We have already introduced several APIs for python to compile a string of Birdee code to Birdee programs, including "expr", "stmt", "top\_level", "process\_top\_level". An erroneous Birdee program string will fail to compile and an Python exception will be raised when calling these functions. You can catch the exception in both embeded and generative scripts using python's exception handling mechanism. The basic example to catch compilation errors is shown as follows:
+We have already introduced several APIs for python to compile a string of Birdee code to Birdee programs, including "expr", "stmt", "top\_level", "process\_top\_level". An erroneous Birdee program string will fail to compile and an Python exception will be raised when calling these functions. You can catch the exception in both embedded and generative scripts using python's exception handling mechanism. The basic example to catch compilation errors is shown as follows:
 
 ```python
 try:
@@ -1338,7 +1338,7 @@ print(type(exp)) #should be "StatementAST_UniquePtr"
 print(type(exp.get())) #should be "NumberExprAST"
 ```
 
-Writing to an ownership pointer field of an AST node requires an ownership pointer in python. You cannot write to an ownership pointer field with a reference. After ownership transfer from a python ownership pointer, the python ownership pointer will point to null value. Take the class class "VariableSingleDefAST" as an example:
+Writing to an ownership pointer field of an AST node requires an ownership pointer in python. You cannot write to an ownership pointer field with a reference. After ownership transfer from a python ownership pointer, the python ownership pointer will point to null value. Take the class "VariableSingleDefAST" as an example:
 
 ```python
 var_ast = some_variable_def_ast # it has type VariableSingleDefAST
@@ -1405,7 +1405,7 @@ dim p_a = addressof(a) # "p_a = &a" in C++
 dim p_hi = pointerto(a) # "p_hi = (void*)a" in C++
 ```
 
-You can get the pointer to the "real" data buffer of some of the built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerto on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
+You can get the pointer to the "real" data buffer of some built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerto on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
 
 ## 9.2 Calling Birdee from C/C++
 
@@ -1458,7 +1458,7 @@ dim func_var = function (a as int, b as int) as int => a+b
 println(int2str(func_var(1,2))) 
 ```
 
-The first line defines a "one line" function, which returns the sum of the arugments. The function definition begins from the keyword "function". Note that we can define a function without naming it, which results in an anonymous function. The function definition itself is an expression, and we assign it to a variable "func\_var". Then in the second line, we use this variable as if it is a function.
+The first line defines a "one line" function, which returns the sum of the arguments. The function definition begins from the keyword "function". Note that we can define a function without naming it, which results in an anonymous function. The function definition itself is an expression, and we assign it to a variable "func\_var". Then in the second line, we use this variable as if it is a function.
 
 The function variable is "mutable", which means you can re-assign another function to it.
 
@@ -1559,7 +1559,7 @@ end
 
 The "inner" function accesses the "outer" function's "prefix" variable. The "inner" function is called a closure, because it "captures" the variable of outer function.
 
-To explain what "closure" is, we first explore how local variables works in a function without being captured. The local variables (or maybe some arguments) of a function are stored on the stack of the program. Once the program enter the function, the variables will be allocated on the stack, and they will be destoryed after the function returns. Without capturing, the life time of local vairables of a function is controlled by the function. If a local variable is used in the inner function, the inner function "captures" the variable defined in the parent function. Now the captured variables are owned by both parent function and inner function. An inner function with captured variables is called a "closure".
+To explain what "closure" is, we first explore how local variables work in a function without being captured. The local variables (or maybe some arguments) of a function are stored on the stack of the program. Once the program enter the function, the variables will be allocated on the stack, and they will be destroyed after the function returns. Without capturing, the life time of local variables is controlled by the function. If a local variable is used in the inner function, the inner function "captures" the variable defined in the parent function. Now the captured variables are owned by both parent function and inner function. An inner function with captured variables is called a "closure".
 
 Closures can be viewed as functions with its internal states. Note that a function without capturing variables has no internal states, because it either uses global variables (not internal), or uses local variables which cannot persist after the function returns. In contrast, a closure uses captured variables to store its local states. Like functype, we can define a closure type by the syntax:
 
@@ -1589,11 +1589,11 @@ counter = get_counter()
 println(int2str(counter()))
 ```
 
-In this example, we define a closure type called "counter\_closure". Then we construct a function that returns a "counter\_closure". It builds a function "f", which captures a local variable "i" of "get\_counter". In function "f", it increases "i" and return the value of "i". The closure function "f" is returned by function "get\_counter". We then define a closure variable "counter" and use "get\_counter" to assign a closure to it. We call "counter" three times. The magic happens here! The closure function "counter" outputs 1, 2, and 3 in three calls to it, which means it remembers its interal states. Then we re-assign a new closure instance to "counter", and it returns 1 after calling it. So the output of this example is "1", "2", "3" and "1". Why? Because when "get\_counter" returns a closure, it creates a new instance of the internal state (the variable "i"). The closure will bind the interal state with the internal function "f". Calling the closure will modify the captured vairable "i" in the state. Another call to "get\_counter" creates another instance of the state.
+In this example, we define a closure type called "counter\_closure". Then we construct a function that returns a "counter\_closure". It builds a function "f", which captures a local variable "i" of "get\_counter". In function "f", it increases "i" and return the value of "i". The closure function "f" is returned by function "get\_counter". We then define a closure variable "counter" and use "get\_counter" to assign a closure to it. We call "counter" three times. The magic happens here! The closure function "counter" outputs 1, 2, and 3 in three calls to it, which means it remembers its internal states. Then we re-assign a new closure instance to "counter", and it returns 1 after calling it. So the output of this example is "1", "2", "3" and "1". Why? Because when "get\_counter" returns a new closure, it creates a new instance of the internal state (the variable "i"). The closure will bind the internal state with the internal function "f". Calling the closure will modify the captured variable "i" in the state. Another call to "get\_counter" creates another instance of the state.
 
 Closure and functype are quite similar. Closure can be in-place defined too. The only difference is that functype only points to a function without state. You can assign to a closure variable with a functype variable (or a function without captured variable). However, you cannot assign to a functype variable with a closure variable or any function that captures parent variables. Note: using global variables in a function will not capture a global variable.
 
-How are closures implemented in Birdee? When a parent function finds that its local variable is captured by a inner function, it will put the variable in a "internal state object". When the parent function is called, it will allocate the internal state object on the heap. A closure variable contains two values, the first is the address of internal state object and the second it the function pointer. In contrast, a functype variable is just a function pointer in the low level of the compiler. The inner function that captures outer variables will have an additional hidden argument to get the internal state object from the closure variable. The parent function will assign its address of internal state object to the closure. When the program calls a closure, the compiler first fetch the internal state object address and the function address from the closure variable. It then call the function with the object address and some other arguments.
+How are closures implemented in Birdee? When a parent function finds that its local variable is captured by a inner function, it will put the variable in a "internal state object". When the parent function is called, it will allocate the internal state object on the heap. A closure variable contains two values, the first is the address of internal state object and the second is the function pointer. In contrast, a functype variable is just a function pointer in the low level of the compiler. The inner function that captures outer variables will have an additional hidden argument to get the internal state object from the closure variable. The parent function will assign its address of internal state object to the closure. When the program calls a closure, the compiler first fetch the internal state object address and the function address from the closure variable. It then call the function with the object address and some other arguments.
 
-As we can see, the default implementation of closure makes the parent function allocate the captured variables on the heap, which may be a performance concern. Sometimes the inner functions of a function are only used in the parent function, and the inner function closure is never used by any non-ancestor functions, we can allocate the the captured variables on the stack. Only if you are sure about it, you can use the "stack\_capture" annotation on the parent function to make faster closures.
+As we can see, the default implementation of closure makes the parent function allocate the captured variables on the heap, which could be a performance concern. Sometimes the inner functions of a function are only used in the parent function, and the inner function closure is never used by any non-ancestor functions, we can allocate the the captured variables on the stack. Only if you are sure about it, you can use the "stack\_capture" annotation on the parent function to make faster closures.
 
