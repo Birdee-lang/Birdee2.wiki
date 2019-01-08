@@ -1,10 +1,10 @@
 # The automatic building tool for Birdee - bbuild
 
-The Birdee compiler "birdeec" only generates object files from Birdee source code. It does not help you to link it. In large projects, the dependencies among modules may be complicated. Without bbuild, to compile and link such projects, users may resort to Makefile or other building tools, which involves manually writing Makefiles or other configuration files to tell the building tool the dependencies. bbuild aims to free the users from manually managing the building configuration. It automatically find and compile the dependencies. In addition, bbuild can optionally link the program with all dependencies.
+The Birdee compiler "birdeec" only generates object files from Birdee source code, but it does not help you to link it. In large projects, the dependencies among modules could be complicated. Without bbuild, users may resort to Makefile or other building tools to compile and link such projects, which involves manually writing Makefiles or other configuration files to tell the building tool about the dependencies. bbuild aims to free the users from manually managing the building configuration by automatically finding and compiling the dependencies. In addition, bbuild can optionally link the program with all dependencies.
 
 ## Requirements
 
-bbuild is a python program depending on Python3. It depends on a native compiler tool set - On Linux, it depends on gcc. On Windows, it depends on MSVC. Make sure these dependencies are installed in you system. To use the linker of MSVC, you need to run bbuild in the Visual Studio x64 Commmand Prompt.
+bbuild is a Python3 program. It depends on native compiler tool sets: On Linux, it depends on gcc; On Windows, it depends on MSVC. Make sure these dependencies are installed in your system before using bbuild. To use the linker of MSVC, you need to run bbuild in the Visual Studio x64 Commmand Prompt.
 
 ## What does bbuild do?
 
@@ -26,7 +26,7 @@ python $BIRDEE_HOME/pylib/bbuild.py -i {source_dir} -o {out_dir} [-bs {binary_fi
  * -j: set the number of parallel compilers 
  * root_modules: a list of the module names, e.g. org.bird.quail. bbuild will find source from source_root_dir/org/bird/quail.{txt/bdm}. It will also resolve any direct or indirect dependencies of it.
 
- You can specify multiple search directories by adding multiple "-i", "-bs" switches. For any dependent module, bbuild will first search the paths given be "-bs" switch. e.g. Given "-o /home/menooker/bin -bs /home/menooker/birdee" and a module "org.bird.quail", bbuild will search for file "/home/menooker/birdee/org/bird/quail.bmm" or "/home/menooker/bin/org/bird/quail.bmm". If the binary file is not found, bbuild will try to compile it from the source code. Given "-i /home/menooker/project", it will search for source file "/home/menooker/project/org/bird/quail.{txt,bdm}". The compiled binary of module will be at "/home/menooker/bin/org/bird/quail.bmm".
+ You can specify multiple search directories by adding multiple "-i", "-bs" switches. For any dependent module, bbuild will first search the paths given by "-bs" switch. e.g. Given "-o /home/menooker/bin -bs /home/menooker/birdee" and a module "org.bird.quail", bbuild will search for file "/home/menooker/birdee/org/bird/quail.bmm" or "/home/menooker/bin/org/bird/quail.bmm". If the binary file is not found, bbuild will try to compile it from the source code. Given "-i /home/menooker/project", it will search for source file "/home/menooker/project/org/bird/quail.{txt,bdm}". The compiled binary of module will be at "/home/menooker/bin/org/bird/quail.bmm".
 
  For example, let's compile the main module test\_package.b.mod2 (The code can be found in "tests" of Birdee source code). The commands and outputs are shown below
 
