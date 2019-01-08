@@ -545,14 +545,14 @@ end
 
 We first introduce a concept: basic block. A basic block is a block of code. The basic block in the highest-level is the top-level code; A simple "if-else" has two basic blocks: one for condition being true and the other for condition being false; A for loop itself is a basic block. As you can see, basic blocks may have some children basic blocks.
 
-Scopes defines where a name (for variable/function/class) can be used and is visible to the programmers. Every basic block has one cooresponding scope. When a name (for variable/function/class) is defined, the name will be added into the current basic block's scope. Scopes are maintained in a tree, where a parent scope may have zero or multiple children scopes. There are some simple rules for scopes in Birdee:
+Scopes define where a name (variable/function/class) can be used and is visible to the programmers. Every basic block has one corresponding scope. When a name is defined, the name will be added into the current basic block's scope. Scopes are maintained in a tree, where a parent scope may have zero or multiple children scopes. There are some simple rules for scopes in Birdee:
  1. The code in a child scope can reference all names (for variable/function/class) of its ancestor scopes - In a child basic block, you can use the functions/variables/classes defined in any ancestor basic blocks.
  2. The code in a parent scope is unaware of the names in a child basic block - In a parent basic block, you cannot use the variables (or functions, etc.) which is defined in a child basic block. You can define a variable in the parent basic block which have the same name of some variable in the child basic block.
  3. In the same scope, defining two variables/functions/classes with the same name is not allowed.
- 4. In the child scope, it is allowed to define a variable (or function, etc.) which has the same name of some variables (or functions, etc.) in the ancestor scopes.
+ 4. In the child scope, it is allowed to define a variable (or function/class) which has the same name of some variables (or functions, etc.) in the ancestor scopes.
  5. When resolving a name, if the name is defined in some ancestor scopes or in the current scope, the variable (or function, etc.) defined in the lowest level of scope will be selected.
 
-Note that the parameters of functions can be viewed as defined in the function's scope.
+Note that the parameters of functions can be viewed as defined variables in the function's scope.
 
 For more explanations, see comments:
 
@@ -578,7 +578,7 @@ end
 
 # 5. Array
 
-An array is an ordered collection of values in the same type. To use an array type, you can append "[]" to other types and you will get a array of that type. See example:
+An array is an sequential collection of values with the same type. To use an array type, you can append "[]" to other types and you will get a array of that type. See example:
 
 ```vb
 dim arr1 as int[]
@@ -644,7 +644,7 @@ arr[3] = 123
 println(int2str(arr2[3])) # you will see "123"
 ```
 
-Also note that variables for classes are also references. The same effect an occur in class variables too.
+Also note that variables for classes are also references. The same effect applies to class variables too.
 
 You can access some properties of an array by:
 
@@ -658,7 +658,7 @@ dim ptr as pointer = arr.getRaw()                    #arr.getRaw() gets the nati
 
 ## 6.1 Basic definitions
 
-A class is a structed collection of data. Related variables can be contained into a class. To define a class, use the below syntax:
+A class is a structured collection of data. Related variables can be include in a class. To define a class, use the below syntax:
 
 ```vb
 class {class_name}
@@ -667,7 +667,7 @@ end [class]
 ```
 
 The body of a class ("..." in above syntax) can be declaration of member variables and member functions.
-To define a member varibale, use the below syntax within the "class ... end":
+To define a member variable, use the below syntax within the "class ... end":
 
 ```vb
 public {variable_name} as {type}
@@ -679,9 +679,9 @@ or
 private {variable_name} as {type}
 ```
 
-Note: current version of Birdee does not allow assigning initial values to the member variables. 
+Note: current version of Birdee does not allow assign initial values to member variables. 
 
-The "public" and "private" keywords specifies the access modifier to the variable. We will discusses about it a bit later. Now we write our first class:
+The "public" and "private" keywords specify the access modifier of the variable. We will discusses it a bit later. Now we write our first class:
 
 ```vb
 class bird
