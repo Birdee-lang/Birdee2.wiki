@@ -8,7 +8,7 @@ Table of Contents
       * [1. Hello world!](#1-hello-world)
       * [2. Language Basics](#2-language-basics)
       * [2.1 Variables and expressions](#21-variables-and-expressions)
-         * [2.1.1 Variables definitions](#211-variables-definitions)
+         * [2.1.1 Variable definitions](#211-variables-definitions)
          * [2.1.2 Variable assignment](#212-variable-assignment)
          * [2.1.3 Operators](#213-operators)
          * [2.1.4 Operators for class types](#214-operators-for-class-types)
@@ -62,7 +62,7 @@ TOC Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 # Birdee Language Mannual
 
-Birdee is a static programming language and it adopts part of the syntax from Visual Basic. Birdee allows top-level code, so you don't need to write a "main" function and any code in the top-level will be executed as the main funtion.
+Birdee is a static programming language and it adopts part of the syntax from Visual Basic. Birdee allows top-level code, so you don't need to write a "main" function and any codes in the top-level will be executed like the main funtion.
 
 ## 1. Hello world!
 
@@ -86,7 +86,7 @@ python %BIRDEE_HOME%/pylib/bbuild.py -le .\hello.exe -i . -o . hello
 
 "bbuild.py" is a high-level tool for Birdee source compiling and linking. You should use Python 3 to run this command. The above command tells the compiler to find the source code in the current directory and put the object files in the current directory too. It also links the object files to an executable binary file at "./hello".
 
-Now we have our first Birdee program compiled in file "hello". Run it by:
+Now we have our first Birdee executable "hello". Run it by:
 
 ```shell
 ./hello
@@ -99,17 +99,17 @@ $BIRDEE_HOME/bin/birdeec -i hello.bdm -o hello.o -e
 gcc -o hello hello.o $BIRDEE_HOME/blib/birdee.o $BIRDEE_HOME/lib/libBirdeeRuntime.a -lgc
 ```
  
-More command line options for "birdeec" can be found [here](https://github.com/Menooker/Birdee2/wiki/Compiler-command-line-mannual). "birdeec" is the core compiler of Birdee language and it only generates object files. You need to link the object file with other necessary files to generate an executable. Our tool bbuild do these all for you. More details of bbuild can be found [here](https://github.com/Menooker/Birdee2/wiki/bbuild)
+More command line options for "birdeec" can be found [here](https://github.com/Menooker/Birdee2/wiki/Compiler-command-line-mannual). "birdeec" is the core compiler for Birdee language and it generates object files only. You need to link the object file with other necessary files to generate an executable. Fortunately, our tool bbuild can do these all for you. More details of bbuild can be found [here](https://github.com/Menooker/Birdee2/wiki/bbuild)
 
 
 
 ## 2. Language Basics
 
-In this section, the basic syntax the Birdee will be explained to build more complex programs.
+In this section, the basic syntax of Birdee will be explained, and building more complex programs become possible.
 
 ## 2.1 Variables and expressions
 
-Variables are holders for data. They have types specified when they are defined. There are basic types in Birdee, which include boolean (true/false), byte (8-bit signed integer), int (32-bit signed integer), long (64-bit signed integer), uint (32-bit unsigned integer), ulong (64-bit unsigned integer), float (32-bit float-point number), double (64-bit float-point number) and pointer (native pointer type). Complex types like array and class will be explained later. (Note: the class type "string" is one of the most commonly used class in Birdee, and we have already used it in our "hello world" example!)
+Variables are holders of data. They have types specified when they are defined. There are basic types in Birdee, which include boolean (true/false), byte (8-bit signed integer), int (32-bit signed integer), long (64-bit signed integer), uint (32-bit unsigned integer), ulong (64-bit unsigned integer), float (32-bit float-point number), double (64-bit float-point number) and pointer (native pointer type). Complex types like array and class will be explained later. (Note: the class type "string" is one of the most commonly used class in Birdee, and we have already used it in our "hello world" example!)
 
 ### 2.1.1 Variables definitions 
 
@@ -132,13 +132,13 @@ dim v as int = 123
 dim str as string = "hello"
 ```
 
-You can define multiple variables in one line with one "dim" keyword, separated by comma. (and you can still use "=" to assign an initial value). 
+You can define multiple variables in one line with only one "dim" keyword, separated by comma. (and you can still use "=" to assign an initial value). 
 
 ```vb
 dim v as int = 123, str as string = "hello", length as float
 ```
 
-The type can be omitted and be inferred by the compiler in a variable definition when the definition has an initial value assigned. The above example code can be simplified to:
+The type can be omitted and inferred by the compiler in a variable definition when the definition has an initial value assigned. The above example code can be simplified to:
 
 ```vb
 dim v = 123, str = "hello", length as float
@@ -162,7 +162,7 @@ v2=3.14
 v3="birdee"
 ```
 
-Note that in the above code, the value "birdee" which is surrounded by a pair of quotation marks (") is a string literal. The string literals will be explained later.
+Note that in the above code, the value "birdee", which is surrounded by a pair of quotation marks ("), is a string literal. The string literals will be explained later.
 
 Variable does not allow to be assigned with incompatable types. For example, the following two lines of code are not allowed by Birdee.
 
@@ -175,7 +175,7 @@ It is because "v1" is of int type, which cannot be assigned a string value. And 
 
 ### 2.1.3 Operators
 
-Birdee allows arithmetic(+,-,\*,/,%) and logical operators (&, && ,| , ||) and other operators in expressions. The meanings and precedence of these operators are shown below:
+Birdee allows arithmetic(+,-,\*,/,%, etc.) and logical operators (&, && ,| , ||, etc.) in expressions. The meanings and precedence of these operators are shown below:
 
 
 |  Operator |  Meaning |  Precedence |
@@ -217,11 +217,11 @@ println(int2str(v2))
 println(bool2str(v4))
 ```
 
-Note: "println", "bool2str" and "int2str" are system functions. "println" will print a line of string on the console (we have already used it in our "hello world"). "bool2str" and "int2str" are functions that convert boolean and int values to strings.
+Note: "println", "bool2str" and "int2str" are system functions. "println" will print a line of string on the console (we have already used it in our "hello world"). "bool2str" and "int2str" are functions that convert boolean and int values to strings, respectively.
 
 ### 2.1.4 Operators for class types
 
-The operators in the above section are originally for basic types like int, float and boolean. However, Birdee allow you to apply operators on class types. We will explain it later, but we should now introduce an operator for our old friend - the string class, which will be very useful. You can add (+) two strings by the operator "+" to concentrate one after another:
+The operators in the above section are originally for basic types like int, float and boolean. However, Birdee allow you to apply operators on class types. We will explain it later, but we will now introduce an operator for our old friend - the string class, which is widely used. You can add (+) two strings by the operator "+" to concatenate one after the other:
 
 ```vb
 dim v1 = "birdee"
@@ -230,7 +230,7 @@ v2= v1 + " is awesome"
 println(v2)
 ```
 
-The above funtion concentrate strings "birdee" and " is awesome" and prints out a string "birdee is awesome".
+The above funtion concatenate strings "birdee" and " is awesome", then prints out the result string "birdee is awesome".
 
 ### 2.1.5 Auto type conversion
 
@@ -255,15 +255,15 @@ dim c as float=0.1
 dim d = c+b
 ```
 
-The above program adds a byte (a) with a long (b). It will first convert the value of "a" to type long, and add with "b", resulting a long-typed value. Similarly, when adding "c" with "b", it will convert "b" to float and the result is in float type, making variable "d" a float variable.
+The above program adds a byte (a) with a long (b). It will first convert the value of "a" to type long, and add with "b", resulting in a type long value. Similarly, when adding "c" with "b", it will convert "b" to type float and the result is in type float, making variable "d" a float variable.
 
 Important note: The assignment operator does not do auto conversion like above! It will try to convert the value on the right of "=" (we call it Rvalue) to the variable on the left of "=" (called Lvalue), disregarding the promotion values.
 
 ### 2.1.6 String literals
 
-We have met string literals in above examples. Characters surrounded by a pair of quotation marks (") is a string literal, which has the type of string. Birdee supports escape characters like "\\n", "\\\\".
+We have met string literals in above examples. Characters surrounded by a pair of quotation marks (") represents a string literal, Birdee also supports escape characters like "\\n", "\\\\".
 
-Also, Birdee supports raw strings, which will disregard any escape characters. A raw string starts and ends with three apostrophes ('''). You can even have new lines in a raw string.
+Also, Birdee supports raw strings, which will disregard any escape characters. A raw string starts and ends with three quotation marks ('''). You can even have multiple lines in a raw string.
 
 ```vb
 println("Hey\nThis is Birdee!")
@@ -288,7 +288,7 @@ TBD: introduce other constants
 
 ## 2.2 Comment
 
-Comments in the source code help you and other programmers to better understand the program. Note that comments are for humans, not for the compiler. The Birdee compiler will ignore the comments in a program when it is compiled. One way to write comments is to use "#", and it will let the compiler to ignore "#" and later characters in the source code until the end of the current line.
+Comments in the source code could help you and other programmers better understand the program. The Birdee compiler will ignore the comments in a program when it is compiled. One way to write comments is to use "#", and it will let the compiler to ignore "#" and later characters in the source code until the end of the current line.
 
 ```vb
 dim a as int = 3+4  # "a" is an integer with value 7
@@ -315,11 +315,11 @@ function {function_name} ([ {parameter1} as {type}, {parameter2} as {type}, ... 
 end [function]
 ```
 
-Note that we use symbols to define our syntax: "{ }" means names that you can define and "[ ]" means optional syntax which can be omitted.
+In the example, "{ }" means names that you must define and "[ ]" means optional syntax which can be omitted.
 
-A function with a returning value should specify the returning type at the end of the first line of function definition ("[as  {type}]"), while a function without returning value can omit it. A function can have zero or multiple parameters, with each parameter defined by "{parameter} as {type}" in the function definition. The "end" in the last line of the function definition marks the end of the function. To make Birdee look similar with the syntax of Visual Basic, you can write an additional (and optional) "function" word after "end", and the "function" word will be omitted by the compiler.
+A function with a returning value should specify the returning type at the end of function definition ("[as  {type}]"), but a function without returning value can omit it. A function can have zero or multiple parameters, with each parameter defined by "{parameter} as {type}" in the function definition. The "end" in the last line of the function definition marks the end of the function. To make Birdee look similar with the syntax of Visual Basic, you can write an additional (and optional) "function" word after "end", and the "function" word will be omitted by the compiler.
 
-We have already met some functions like "println" and "int2str". They are functions provided and defined by Birdee.
+We have already met some functions like "println" and "int2str". They are system functions provided and defined by Birdee.
 
 We first show an example of a function doing addition:
 
@@ -332,15 +332,15 @@ end
 dim result=add(3,4)
 ```
 
-The function "add" takes two parameters, "a" and "b", of integer type and returns an integer. In the body of the function, it adds the two parameters and return the result by the "return" keyword. In the last line, we call the funtion, and save the result in a variable. Note that unlike the code in the top-level, the code in a function will not be executed until the function is called.
+The function "add" takes two parameters: "a" and "b", both of integer type and returns an integer. In the body of the function, it adds the two parameters and return the result by the "return" keyword. In the last line, we call the funtion, and save the result in a variable. Note that unlike the code in the top-level, the code in a function will not be executed unless the function is called.
 
-To execute a function, use the funtion followed by a pair of brackets, with the parameters filled in, in order. If the funtion returns a value, you can use the function call expression as a value:
+To call a function, type the funtion name followed by a pair of brackets, with the parameters filled in order. If the funtion returns a value, you can use the function call expression as a value:
 
 ```vb
 println(int2str(12345))
 ```
 
-In the above example, "int2str(12345)" is a function call expression. The function "int2str" takes the integer "12345" as the input and returns a string of it. So the expression "int2str(12345)" itself is a string, and is used as the input of the function "println", to print the string in the console.
+In the above example, "int2str(12345)" is a function call expression. The function "int2str" takes the integer "12345" as the input and returns a string format of it. So the expression "int2str(12345)" itself is a string, and is used as the input of the function "println", to print the string in the console.
 
 There is a simpler way to define a function in a single line. The syntax is:
 
@@ -370,7 +370,7 @@ if {condition} then
 end [if]
 ```
 
-The "{condition}" should be an boolean expression (being true or false), such as "a>0", "a!=b && b>32" and so so. The code within an "if" block will be executed if the condition is true. To mark the end of the block of code, use "end" or "end if". No matter the condition is true or not, the program will continue at the line after "end" or "end if", after the "if" block is executed. The following example checks if the value of "a" is larger than 100. If so, it prints a line "a is larger than 100". The program will always print the value of "a" no matter what value "a" is.
+The "{condition}" should be an boolean expression (could be true or false), such as "a>0", "a!=b && b>32" and so on. The code within an "if" block will be executed if the condition is true. To mark the end of the block of code, use "end" or "end if". No matter the condition is true or not, the program will continue at the line after "end" or "end if", after the "if" block is executed. The following example checks if the value of "a" is larger than 100. If so, it prints a line "a is larger than 100". The program will always print the value of "a" no matter what value "a" is.
 
 ```vb
 if a>100 then
