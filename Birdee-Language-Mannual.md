@@ -99,7 +99,7 @@ $BIRDEE_HOME/bin/birdeec -i hello.bdm -o hello.o -e
 gcc -o hello hello.o $BIRDEE_HOME/blib/birdee.o $BIRDEE_HOME/lib/libBirdeeRuntime.a -lgc
 ```
  
-More command line options for "birdeec" can be found [here](https://github.com/Menooker/Birdee2/wiki/Compiler-command-line-mannual). "birdeec" is the core compiler for Birdee language and it generates object files only. You need to link the object file with other necessary files to generate an executable. Fortunately, our tool bbuild can do these all for you. More details of bbuild can be found [here](https://github.com/Menooker/Birdee2/wiki/bbuild)
+More command line options for "birdeec" can be found [here](https://github.com/Birdee-lang/Birdee2/wiki/Compiler-command-line-mannual). "birdeec" is the core compiler for Birdee language and it generates object files only. You need to link the object file with other necessary files to generate an executable. Fortunately, our tool bbuild can do these all for you. More details of bbuild can be found [here](https://github.com/Birdee-lang/Birdee2/wiki/bbuild)
 
 
 
