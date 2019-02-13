@@ -3,12 +3,12 @@ Table of Contents
 
 
 
-
+   * [Table of Contents](#table-of-contents)
    * [Birdee Language Mannual](#birdee-language-mannual)
       * [1. Hello world!](#1-hello-world)
       * [2. Language Basics](#2-language-basics)
       * [2.1 Variables and expressions](#21-variables-and-expressions)
-         * [2.1.1 Variable definitions](#211-variables-definitions)
+         * [2.1.1 Variables definitions](#211-variables-definitions)
          * [2.1.2 Variable assignment](#212-variable-assignment)
          * [2.1.3 Operators](#213-operators)
          * [2.1.4 Operators for class types](#214-operators-for-class-types)
@@ -26,39 +26,41 @@ Table of Contents
    * [5. Array](#5-array)
    * [6. Class](#6-class)
       * [6.1 Basic definitions](#61-basic-definitions)
-      * [6.2 Explanations of some terminologies](#62-explanations-of-some-terminologies)
+      * [6.2 Explanations of terminologies](#62-explanations-of-terminologies)
          * [6.2.1 Class v.s. Class Instance v.s. Object](#621-class-vs-class-instance-vs-object)
          * [6.2.2 Member variables &amp; fields](#622-member-variables--fields)
          * [6.2.3 Member functions &amp; methods](#623-member-functions--methods)
          * [6.2.4 Reference](#624-reference)
+         * [6.2.5 "this"](#625-this)
       * [6.3 Member functions](#63-member-functions)
       * [6.4 Access modifier](#64-access-modifier)
-      * [6.5 New with initialization](#65-new-with-initialization)
-      * [6.6 Operator overload](#66-operator-overload)
-   * [6. Modules and Imports](#6-modules-and-imports)
-      * [6.1 Module Import](#61-module-import)
-      * [6.2 Symbol Import](#62-symbol-import)
-      * [6.3 All Symbols Import](#63-all-symbols-import)
-      * [6.4 Auto Import](#64-auto-import)
-   * [7. Templates](#7-templates)
-      * [7.1 Function Templates](#71-function-templates)
-      * [7.2 Class Templates](#72-class-templates)
-      * [7.3 Notes on Templates](#73-notes-on-templates)
-   * [8. Compile-time scripts](#8-compile-time-scripts)
-      * [8.1 Script basics](#81-script-basics)
-      * [8.2 Annotations](#82-annotations)
-      * [8.3 Generative script](#83-generative-script)
-      * [8.4 Error handling](#84-error-handling)
-      * [8.5 Memory management and pointer ownership](#85-memory-management-and-pointer-ownership)
-      * [8.6 Detailed API specification](#86-detailed-api-specification)
-   * [9. Interoperability with C/C  ](#9-interoperability-with-cc)
-      * [9.1 Calling C/C   from Birdee](#91-calling-cc-from-birdee)
-      * [9.2 Calling Birdee from C/C  ](#92-calling-birdee-from-cc)
-   * [10. Functional Programming](#10-functional-programming)
-      * [10.1 Function variables](#101-function-variables)
-      * [10.2 Closures](#102-closures)
+      * [6.5 Initialization &amp; destruction](#65-initialization--destruction)
+      * [6.6 Operator overloading](#66-operator-overloading)
+      * [6.7 Structs](#67-structs)
+   * [7. Modules and Imports](#7-modules-and-imports)
+      * [7.1 Module Import](#71-module-import)
+      * [7.2 Symbol Import](#72-symbol-import)
+      * [7.3 All Symbols Import](#73-all-symbols-import)
+      * [7.4 Auto Import](#74-auto-import)
+   * [8. Templates](#8-templates)
+      * [8.1 Function Templates](#81-function-templates)
+      * [8.2 Class Templates](#82-class-templates)
+      * [8.3 Notes on Templates](#83-notes-on-templates)
+   * [9. Compile-time scripts](#9-compile-time-scripts)
+      * [9.1 Script basics](#91-script-basics)
+      * [9.2 Annotations](#92-annotations)
+      * [9.3 Generative script](#93-generative-script)
+      * [9.4 Error handling](#94-error-handling)
+      * [9.5 Memory management and pointer ownership](#95-memory-management-and-pointer-ownership)
+      * [9.6 Detailed API specification](#96-detailed-api-specification)
+   * [10. Interoperability with C/C  ](#10-interoperability-with-cc)
+      * [10.1 Calling C/C   from Birdee](#101-calling-cc-from-birdee)
+      * [10.2 Calling Birdee from C/C  ](#102-calling-birdee-from-cc)
+   * [11. Functional Programming](#11-functional-programming)
+      * [11.1 Function variables](#111-function-variables)
+      * [11.2 Closures](#112-closures)
 
-TOC Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 # Birdee Language Mannual
 
@@ -724,6 +726,25 @@ They have the same meaning.
 
 Once an object is allocated in memory, how can you find it and operate on it? The answer is by "reference". A reference points to a instance of class (or an array). Variables of class/array types holds the references to the instances in the memory (e.g. dim mybird as bird). So copying variables of class/array types copies the references to the instances, instead of copying the object/array themselves.
 
+Here we introduce a special reference constant "null". It points to actually nothing. You can assign null to any reference typed variable (class, array). If a reference is null, it means that it is an empty value. You should never call a member method or get the field of a null reference, or an error will occur. You can check if a reference is null by:
+
+```vb
+if some_reference !== null then
+...
+end
+```
+
+Note that for class object variables, the initial values are null.
+
+### 6.2.5 "this"
+
+"this" is a reference to the current object in the member function. It is a Birdee keyword that can only be used in member functions. For Birdee code
+
+```vb
+obj.funct()
+```
+
+when it is run, in the method "funct", "this" will point to the object being called - in this case, "obj".
 
 ## 6.3 Member functions
 
@@ -782,7 +803,7 @@ The above code will not compile, because "secret_name" is a private member. Acce
 
 Note that a member function's access modifier can be omitted when defining it, and the access is set to "public" by default.
 
-## 6.5 New with initialization
+## 6.5 Initialization & destruction
 
 We can now create instances by "new". But what if we want to initialze the object while creating it? The syntax of "New with initialization" can be use.
 
@@ -822,7 +843,7 @@ dim obj = new SomeClass("hi")
 
 will create an new instance of class SomeClass and call obj.\_\_init\_\_("hi") for initialization. 
 
-If the "\_\_init\_\_" method has no arguments, users can further save the "(..)" for calling "\_\_init\_\_":
+If the "\_\_init\_\_" method has no arguments, users can further save the "(...)" for calling "\_\_init\_\_":
 
 ```vb
 class SomeClass
@@ -834,9 +855,11 @@ dim obj = new SomeClass   #__init__ will be called here.
 
 Note that "\_\_init\_\_" must be a public function in the class.
 
-## 6.6 Operator overload
+Birdee uses garbage collection for memory management, which means when the object created is no longer used (when there are no references pointing to the object), the object will be automatically delected. If the object has "\_\_del\_\_" method defined, when it is deleted and, the method will be called. You can do some finalization work in this method.
 
-Operator overload means you can apply basic operators (like +,-,\*,/,...) on you own class and define your classes' own behavior on them.
+## 6.6 Operator overloading
+
+Operator overloading means you can apply basic operators (like +,-,\*,/,...) on you own class and define your classes' own behavior on them.
 
 We are acutally familar with the use of operator overload, which is used in "+" operator of string. (Don't forget that "string" is simply a class defined by Birdee!). We can use "+" to concatenate two strings:
 
@@ -876,32 +899,83 @@ dim v3 = v1.__add__(v2)
 
 There are other operators that can be overloaded. The operators and functions to implement are listed in the below table:
 
-|  Operator |  Function Name to implement |
-|---|---|
-|+|\_\_add\_\_|
-|-|\_\_sub\_\_|
-|*|\_\_mul\_\_|
-|/|\_\_div\_\_|
-|%|\_\_mod\_\_|
-|==|\_\_eq\_\_|
-|!=|\_\_ne\_\_|
-|>=|\_\_ge\_\_|
-|<=|\_\_le\_\_|
-|>|\_\_gt\_\_|
-|<|\_\_lt\_\_|
-|\|\||\_\_logic_or\_\_|
-|\||\_\_or\_\_|
-|&&|\_\_logic_and\_\_|
-|&|\_\_and\_\_|
-|^|\_\_xor\_\_|
-|!|\_\_not\_\_|
-
+|  Operator |  Function Name to implement | Operand |
+|---|---| --- |
+|+|\_\_add\_\_|The other object|
+|-|\_\_sub\_\_|The other object|
+|*|\_\_mul\_\_|The other object|
+|/|\_\_div\_\_|The other object|
+|%|\_\_mod\_\_|The other object|
+|==|\_\_eq\_\_|The other object|
+|!=|\_\_ne\_\_|The other object|
+|>=|\_\_ge\_\_|The other object|
+|<=|\_\_le\_\_|The other object|
+|>|\_\_gt\_\_|The other object|
+|<|\_\_lt\_\_|The other object|
+|\|\||\_\_logic_or\_\_|The other object|
+|\||\_\_or\_\_|The other object|
+|&&|\_\_logic_and\_\_|The other object|
+|&|\_\_and\_\_|The other object|
+|^|\_\_xor\_\_|The other object|
+|!|\_\_not\_\_|None|
+|Array read|\_\_getitem\_\_|The "index"|
+|Array write|\_\_setitem\_\_|The "index" and the object to "put" in|
 
 For a class object, if an operator is applied, the corresponding method will be called. If the method is not defined or it is private, a compile error will be raised.
 
 For overloaded binary opeartors (operators with two opearnds), "A ? B", where "?" is any binary operators, is equivalent to "A.\_\_XXXX\_\_(B)", where "\_\_XXXX\_\_" is the corresponding method. For overloaded unary operators (operators with one operand), using them is equivalent to "A.\_\_XXXX\_\_()", where "\_\_XXXX\_\_" is the corresponding method.
 
-# 6. Modules and Imports
+Operators for array read & write are special cases for operator overloading. These two operators overloads the "\[\]" operator which is originally used for accessing array elements. If the indexed object is to be read "from" an object, the "\_\_getitem\_\_" method will be called. For Birdee code like
+
+```vb
+dim a = obj["123"]
+```
+
+where the variable "obj" is not an array, the compiler will first the "\_\_getitem\_\_" method of the class of "obj". The actual generated code will be 
+
+```vb
+dim a = obj.__getitem__("123")
+```
+
+Similarly, if the indexed element is written (on the left of the "="), the method "\_\_setitem\_\_" will be called. The first parameter should be the index and the second parameter should be the value to be written to the object. For example, the following two lines of code have the same effect:
+
+```vb
+obj["123"]=34
+obj.__setitem__("123",34)
+```
+
+The existence of the method "\_\_setitem\_\_" is optional, as long as you never "write" to an indexed element. However, if you want to overload "[]", the method "\_\_getitem\_\_" should always be defined in the class.
+
+
+Note that the type of parameters of methods for operator overloading is not necessarily the same class of the current class. They can be any valid types.
+
+Also note that you can use function templates for operator overloading. Templates will be later introduced.
+
+## 6.7 Structs
+
+Struct is a similar but different concept as class. Structs can be similarly defined as classes. You just need to replace "class" keyword with "struct".
+
+```vb
+struct {name}
+...
+end [struct]
+```
+
+The member variables and functions can be similarly defined and used in structs. 
+
+So what's the difference between struct and class? One key difference is that for local variables defined in functions, structs are allocated on the stack and class objects are allocated on the heap. The access and allocation of data on the stack is much faster than on the heap. Also, once the program leaves the scope of a function, the space of the local struct variables will be deallocated. 
+
+The second difference is that, in the context of Birdee, variables of "class" has "reference semantic", while variables of "struct" has "value semantic". A class variable (including local, global and member one) is always a reference to an object in the heap or null. If you copy a class object variable, you just copy the reference to the object, not the actual data of object. On the other hand, copying struct variables (by operator "=") or implicitly copying struct variables (in function parameters), you will copy the whole struct object. Hence, struct variables are "values", not "references".
+
+If a class/struct, say "A", has a class, say "B", member variable, the class/struct A only holds a refernce to B. But if "B" is changed to struct, "B" will embeded into the memory layout of "A", which means allocating an object of "A" will implicitly allocate space for "B". 
+
+So you should be careful when the struct has many fields - copying these structs involves large amounts of memory copying.
+
+Operator overloading is supported in structs.
+
+Important: The "\_\_del\_\_" methods of structs will not be automatically called when the structs objects are destroyed!
+
+# 7. Modules and Imports
 
 Birdee programs can be encapsulated into modules. A module is a collection of functions, classes and global variables that can be invoked and used by other Birdee code. A similar concept for Birdee's module is the object files in C/C++ compilation systems. The main difference is that Birdee's modules contains metadata to describe the prototype of the exported functions, the definitions of the classes and the types of the exported variables in the module, while in C/C++, an object file is just a collection of code and variable, and users must write a header file or explicitly declare the variables and functions with "extern" keyword. Such header files are no longer needed in Birdee.
 
@@ -909,7 +983,7 @@ When a Birdee program is compiled by the "birdeec" compiler, the source code wil
 
 There are 4 ways to import a external module.
 
-## 6.1 Module Import
+## 7.1 Module Import
 
 The first form of syntax is:
 
@@ -927,7 +1001,7 @@ sys.net.socket.connect("192.168.0.1",999)
 
 The "{module_name}.{symbol_name}" is called qualified name of a symbol. However, the module we are talking about here has not been implemented yet unfortunately.
 
-## 6.2 Symbol Import
+## 7.2 Symbol Import
 
 The second form of syntax is:
 
@@ -942,7 +1016,7 @@ import sys.net.socket:connect
 connect("192.168.0.1",999)
 ```
 
-## 6.3 All Symbols Import
+## 7.3 All Symbols Import
 
 All symbols import will do "Symbol Import" on all symbols of the target module. The syntax is:
 
@@ -957,14 +1031,14 @@ import sys.net.socket:*
 connect("192.168.0.1",999)
 ```
 
-## 6.4 Auto Import
+## 7.4 Auto Import
 
 The compiler will automatically import all symbols from some core modules of Birdee, such as "birdee.bmm". "birdee.bmm" contains the core features like "string", "println".
 
 
 Note that if a module is imported by any syntax above, the top-level code of the imported library will be executed exactly once.
 
-# 7. Templates
+# 8. Templates
 
 We explain the use of templates with the following example. Assume we have a function doing addition on int:
 
@@ -984,7 +1058,7 @@ end
 
 What if we want a function adding strings, or custom class objects? Writing so many functions that is almost the same? We can use templates!
 
-## 7.1 Function Templates
+## 8.1 Function Templates
 
 Templates can define more general version of functions. To define a function template, users should use the syntax:
 
@@ -1038,7 +1112,7 @@ class myclass
 end
 ```
 
-## 7.2 Class Templates
+## 8.2 Class Templates
 
 Similarly, one can define a class template with the following syntax:
 
@@ -1088,13 +1162,13 @@ println(mylist.tail.v)
 
 Note that "list\[string\]" and "list\[int\]" are different types and not related.
 
-## 7.3 Notes on Templates
+## 8.3 Notes on Templates
 
 Once users "call" a template with arguments, the compiler will instantiate an instance of the template. The template instance will be created only once for the same arguments to the placeholders in the same module. An instance of template will create an independent segment of code and data structures that is not shared by other instances.
 
 The whole source code for the templates will be copied into the metadata file of the module after compiled, for the use of other modules.
 
-# 8. Compile-time scripts 
+# 9. Compile-time scripts 
 
 You can embed Python scripts in Birdee codes. The scripts are executed in compile time and these scripts will NOT be executed in the run time. Generally, the script is used for 
 
@@ -1104,7 +1178,7 @@ You can embed Python scripts in Birdee codes. The scripts are executed in compil
 Compile-time scripts can completely replace macros and template-based meta-programming. In C++, these two features are powerful but hard to master - that's one of the reason of starting this programming language project.
 
 
-## 8.1 Script basics
+## 9.1 Script basics
 
 To embed Python scripts in Birdee source code, you only need to surround your Python script with "{@" and "@}". For example
 
@@ -1197,7 +1271,7 @@ As we can see in this example, we can access the type of an expression by the "r
 
 The python scripts of Birdee can import existing Python modules by normal "import" command of python. Note that the directory "$BIRDEE_HOME/pylib" has been added to the python module search path of Python interpreter.
 
-## 8.2 Annotations
+## 9.2 Annotations
 
 Annotations can be applied on statements or expressions of Birdee programs. The syntax to use annotation is:
 
@@ -1270,7 +1344,7 @@ We first define a python function. It accepts a single variable definition (Vari
 
 We apply the annotation on a single variable definition "a" and multiple definitions "b" and "c". Since variable "c" already has an initializer, the annotation has no effect on it. For variables "a" and "b", they will have an initial value "(null)" after the annotation has been applied.  
 
-## 8.3 Generative script
+## 9.3 Generative script
 
 It is an interesting feature that the Birdee compiler itself can be used as an python library. Python programs can use Birdee to generate Birdee programs. We call these python programs "generative scripts". There are two ways to use Birdee in python generative scripts. The first way is to use Birdee compiler in Python interpreter mode. You need to add a switch "-s" to the command line parameter of Birdee compiler to activate this mode. When "-s" switch is given, the compiler will treat the input file as an Python program and run the input script with Python interpreter. The second way to run generative scripts is to simply run the standard python interpreter and import the module "birdeec" in the python code. Note that the Birdee binary library for python binding must be available in Python's library search path. And the library file must be named "birdeec.so" (on linux) or "birdeec.pyd" (on Windows). All APIs used in embedded scripts that are discussed above can also be used in generative scripts. Birdee compiler exposes some APIs that are only available for generative scripts. They are designed for compiler control. Here is an simple example of a generative script.
 
@@ -1289,7 +1363,7 @@ To use Birdee as a python library, you must first import the module "birdeec". (
 
 Our Birdee compiler project has been using generative scripts to test the features and expected behaviors of the compiler.
 
-## 8.4 Error handling
+## 9.4 Error handling
 
 We have already introduced several APIs for python to compile a string of Birdee code to Birdee programs, including "expr", "stmt", "top\_level", "process\_top\_level". An erroneous Birdee program string will fail to compile and an Python exception will be raised when calling these functions. You can catch the exception in both embedded and generative scripts using python's exception handling mechanism. The basic example to catch compilation errors is shown as follows:
 
@@ -1319,7 +1393,7 @@ Note that the exception object in the "except" clause in python for Birdee does 
 
 Important note: Once the compile raises an exception, the compiler is in an unrecoverable state. You must not continue to use the compiler instance and you must call "clear\_compile\_unit" to reset the state of the compiler before continue to use "birdeec" library.
 
-## 8.5 Memory management and pointer ownership
+## 9.5 Memory management and pointer ownership
 
 There are two memory management systems in Birdee's compiler. One is the core part of the compiler which is written in C++. It uses unique\_ptr to manage the lifetime and the ownership of the AST nodes. The other is the python interpreter's memory management system which uses reference counting. It is challenging to combine these two memory systems. For example, after we allocate an AST in python (e.g. by "expr" function), how can we move the ownership of the AST object to the C++ unique\_ptr? We address this problem by introducing "pointer ownership" in python binding of Birdee. Having ownership of an object means that the respective memory management system is responsible to free the space for the object. If a parent AST node has the ownership pointer to another children AST node, it means that when the parent node is destroyed, the children nodes of it must be destroyed by it. If a python variable has the ownership pointer to an AST node, you can transfer the ownership of the pointer by assigning the ownership pointer to an existing AST node's ownership pointer field. Or you can use some APIs like "set\_ast" to transfer the ownership to the compiler.
 
@@ -1348,13 +1422,13 @@ var_ast.value = exp   #okay, ownership transfer from exp
 assert(exp.get() is None) #exp is empty after transfering ownership
 ```
 
-## 8.6 Detailed API specification
+## 9.6 Detailed API specification
 
 TBD
 
-# 9. Interoperability with C/C++
+# 10. Interoperability with C/C++
 
-## 9.1 Calling C/C++ from Birdee
+## 10.1 Calling C/C++ from Birdee
 
 Birdee code can easily call C/C++ functions. You should first declare an external function in Birdee source code with the correct prototype. Then link the compiled Birdee object file with C/C++ object files or libraries. The syntax to declare an external function is 
 
@@ -1388,7 +1462,7 @@ You may need to pass pointers of Birdee-managed data to an external function. To
 addressof(lvalue)
 ```
 
-You can apply "addressof" on any "LValues", which have an address in the run time. Basically, variables and fields of class objects are LValues.
+You can apply "addressof" on any "LValues", which have an address in the run time. Basically, variables and fields of class objects are LValues. Note that you can apply addressof on fields of structs only when the struct object itself is an LValue.
 
 You can convert a reference to an object to raw pointer by "pointerto" keyword:
 
@@ -1407,7 +1481,7 @@ dim p_hi = pointerto(a) # "p_hi = (void*)a" in C++
 
 You can get the pointer to the "real" data buffer of some built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerto on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
 
-## 9.2 Calling Birdee from C/C++
+## 10.2 Calling Birdee from C/C++
 
 Birdee variables and functions can be used in C/C++ or other languages. Each Birdee function or variable has a unique name which is composed of "module_name" + "." + "func/variable name". For example, for a module "com.menooker.lib", it has a variable "a" and a function "func\_a". Then the unique name of the variable and the function will be "com.menooker.lib.a" and "com.menooker.lib.func\_a". The unique names for template functions in Birdee are constructed by appending the template parameter to the template names, and using "\[" and "\]" to mark the start and the end of the template parameters, just like how template functions are used in the source code. For example, the unique name of an instance of the function template "add\_2" can be "com.menooker.lib.add\[int,float\]". Unique name is used internally in Birdee compiler. However, in C++ or C, you cannot declare a function name with a dot in it. Birdee use name mangling to transform the unique name of a variable or function to a valid name for C/C++. Mangled unique names are the names of global top-level variables and functions generated in the object file in Birdee. Simple rules are used to mangle a unique name - Replace any:
 
@@ -1417,6 +1491,8 @@ Birdee variables and functions can be used in C/C++ or other languages. Each Bir
  * "\[" with "\_2"
  * "\]" with "\_3"
  * "," with "\_4"
+ * " " with "\_5"
+ * other characters that are not in \[a-z\] or \[A-Z\] with "\_xHH", where HH is the hexadecimal representation of the ASCII code of the character, e.g. "\_x2h".
 
 For example we have a Birdee module:
 
@@ -1447,9 +1523,9 @@ Note 1: If you want to use this C++ declaration in C code, replace extern "C" wi
 Note 2: The function with unique name "{module_name}.!main" is the top-level "main function" code for the module. In the above example, we declare a function "com_0menooker_0lib_0_1main" for the top-level code. Remember to call the top-level "main function" code once before using the variables and the functions of the module. If the "main function" is not called, the module's global variables may not be correctly initialized. The top-level code of a Birdee module will call all top-level "main functions" of the modules it imports. So you don't need to manually call all module's top-level "main functions". Instead, you only need to call the "main functions" of several "root" modules. There is no effect to call a top-level "main function" multiple times after the first call to it - the "main function" will do nothing after it is called for the first time. 
 
 
-# 10. Functional Programming
+# 11. Functional Programming
 
-## 10.1 Function variables
+## 11.1 Function variables
 
 Functions of Birdee are expressions. You can assign a function to a variable and use the variable to call the function. For example,
 
@@ -1524,7 +1600,7 @@ callfunc(print_int,32)
 
 The function "callfunc" takes 2 arguments. The first one is a function variable, which has the type "functype (v as int) as int". The "callfunc" function simply calls the function variable "f" with the argument "b". We pass the function "print\_int" as a parameter to the function "callfunc".
 
-## 10.2 Closures
+## 11.2 Closures
 
 Before talking about closures, we first introduce a feature of Birdee, that you can define functions in the body of other functions. For example,
 
