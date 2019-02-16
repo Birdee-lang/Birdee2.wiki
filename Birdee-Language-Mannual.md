@@ -1,8 +1,6 @@
 Table of Contents
 =================
 
-
-
    * [Table of Contents](#table-of-contents)
    * [Birdee Language Mannual](#birdee-language-mannual)
       * [1. Hello world!](#1-hello-world)
@@ -23,6 +21,7 @@ Table of Contents
          * [3.2.1 For Loop](#321-for-loop)
          * [3.2.2 While Loop](#322-while-loop)
    * [4. Scope and names](#4-scope-and-names)
+      * [4.1 Name resolution rules](#41-name-resolution-rules)
    * [5. Array](#5-array)
    * [6. Class](#6-class)
       * [6.1 Basic definitions](#61-basic-definitions)
@@ -45,7 +44,12 @@ Table of Contents
    * [8. Templates](#8-templates)
       * [8.1 Function Templates](#81-function-templates)
       * [8.2 Class Templates](#82-class-templates)
-      * [8.3 Notes on Templates](#83-notes-on-templates)
+      * [8.3 Template type parameter deduction](#83-template-type-parameter-deduction)
+      * [8.4 Variadic template and function](#84-variadic-template-and-function)
+         * [8.4.1 Variadic template](#841-variadic-template)
+         * [8.4.2 Variadic function](#842-variadic-function)
+         * [8.4.3 Named variadic parameter](#843-named-variadic-parameter)
+      * [8.5 Notes on Templates](#85-notes-on-templates)
    * [9. Compile-time scripts](#9-compile-time-scripts)
       * [9.1 Script basics](#91-script-basics)
       * [9.2 Annotations](#92-annotations)
@@ -578,6 +582,31 @@ function show(b as int)
 end
 ```
 
+## 4.1 Name resolution rules
+
+The name resolution rules defines how identifiers are resolved and bound to the function/variable definition. Given a name of identifier for expression, Birdee language should find the name in the definitions in the following order, from upper ones to lower ones. Once an definition name is matched with the identifier name, the compiler will bind this identifier expression with the selected definition, and will disregard all definitions in lower orders.
+
+1. The names of local variables in the current basic block
+2. The names of local variables (including function arguments) in the ancestor basic blocks (nearest first)
+3. The names of template arguments (we will discuss templates later. Note that compilers only search constant expression template arguments here.)
+4. (If currently in a member function of a class,) The field names of the current class
+5. (If currently in a member function of a class,) The member function names of the current class.
+6. The global variable (defined in top-level) names defined in the current module
+7. The functions names defined in the current module
+8. The imported global variable (defined in top-level) names defined in other modules
+9. The imported functions names defined in other modules
+10. The imported package names
+
+The above is the order of name resolution of identifier expressions. Birdee also defines the resolution order for type names. The following order applies to types (e.g. the identifiers after "as"):
+
+1. The template argument names of the current function
+2. The template argument names of the current class (if exists)
+3. The "functype" or closure names of the current module
+4. The imported "functype" or closure names of the imported modules
+5. The class names of the current module
+6. The imported class names of the imported modules
+
+
 # 5. Array
 
 An array is an sequential collection of values with the same type. To use an array type, you can append "[]" to other types and you will get a array of that type. See example:
@@ -603,7 +632,7 @@ dim arr2 as float[][]
 To use an array, you should first allocate space for it, by "new" operator. The syntax is:
 
 ```vb
-new {type}[ {number_of_elements} ]
+new {type} * {number_of_elements} 
 ```
 
 For example, to create an array of integer with 10 elements:
@@ -1068,7 +1097,7 @@ function {function_name}[{placeholder1},{placeholder2},...]({arguments}) as {ret
 end
 ```
 
-The difference between normal functions and function templates is that function templates has "[...]" part for the template arguments. Here is an example for adding two paramters:
+In the context of Birdee templates, the "placeholders" refers to the template parameters. The templates allow types to be the parameters of functions and classes. The difference between normal functions and function templates is that function templates has "[...]" part for the template arguments. Here is an example for adding two paramters:
 
 ```vb
 function add[T](a as T, b as T) as T
@@ -1076,7 +1105,7 @@ function add[T](a as T, b as T) as T
 end
 ```
 
-In the function header, we declare a placeholder for typename by "T", and we can use the placeholder as a type in the rest part of the function. To use the template function, add "[...]" to the function name to give the parameters to the placeholders. For example:
+In the function header, we declare a template parameter for typename by "T", and we can use the template parameter as a type in the rest part of the function. To use the template function, add "[...]" to the function name to give the parameters to the template parameters. For example:
 
 ```vb
 add[int](1 , 3)
@@ -1084,7 +1113,7 @@ add[string]("haha","yoyo")
 add[float](1.2 , 3.4)
 ```
 
-In addition, the placeholder in the function template can be actual constant values rather than typenames. As is shown above, to declare a typename placeholder, users need to insert an identifier in the "[...]" of the function header. Similarly, declare a constant value placeholder, insert "{identifier} as {type}" into "[...]". Note that Birdee only support basic types (integers/floats) and string as the type of constant value placeholder. For example, we modifier the template above a little:
+In addition, the template parameter in the function template can be actual constant values rather than typenames. As is shown above, to declare a typename template parameter, users need to insert an identifier in the "[...]" of the function header. Similarly, declare a constant value template parameter, insert "{identifier} as {type}" into "[...]". Note that Birdee only support basic types (integers/floats) and string as the type of constant value template parameter. For example, we modifier the template above a little:
 
 ```vb
 function add[T,offset as int](a as T, b as T) as T
@@ -1092,7 +1121,7 @@ function add[T,offset as int](a as T, b as T) as T
 end
 ```
 
-We add a constant value placeholder "offset", and use it in the returned expression. Then we use it with:
+We add a constant value template parameter "offset", and use it in the returned expression. Then we use it with:
 
 ```vb
 add[int,3](1 , 3)
@@ -1162,7 +1191,199 @@ println(mylist.tail.v)
 
 Note that "list\[string\]" and "list\[int\]" are different types and not related.
 
-## 8.3 Notes on Templates
+## 8.3 Template type parameter deduction
+
+In some cases, you can call an template function without giving some of the template arguments. Birdee compiler can infer the template arguments from the function arguments. For example, for function:
+
+```vb
+function add[T](a as T, B as T) as T
+	return a+b
+end
+```
+
+We call the template function with:
+
+```vb
+add(1,2)
+```
+
+Since the type of arguments of the function has been given ("1" and "2" are of type "int") and in the template they are declared as "T", Birdee can infer that the template parameter "T" for the template "add\[T\]" is "int". So the code above has the same effect as:
+
+```vb
+add[int](1,2)
+```
+
+Template type parameter deduction has some restrictions.
+ * It only applies to function templates. 
+ * The template parameters to be automatically inferred must be used in the function's parameters, and simply declared as the template parameter. For example, Birdee cannot infer the template parameter "T" in the following code:
+ ```vb
+function get[T](a as T[]) as T
+	return a[0]
+end
+ ```
+
+ Because the function parameter "a" is declared as a complicated type "T\[\]". However, you can use "get\[int\](...)" for the above example.
+ * You can manually give some of the template arguments and leave other template arguments to be inferred by Birdee compiler. However, the template parameters to be automatically inferred must the last several template parameters declared in the template's parameter list. For example, if we need a function template to add two values and convert the value to a specific type, the code can be:
+
+ ```vb
+function add[RetT,T1,T2](a as T1, B as T2) as RetT
+	return a+b
+end
+ ```
+
+ We can use it by giving the argument for "RetT" and leave "T1" and "T2" inferred by the compiler. For example:
+
+ ```vb
+ dim v = add[double](123,3.45f)
+ ```
+
+ Make sure that the template parameters that are designed to be given by the caller manually must be the first few parameters in the parameter list.
+
+ * A template type parameters cannot be inferred as more than one different types. For example, the following template will not compile:
+
+ ```vb
+function add[T](a as T, B as T) as T
+	return a+b
+end
+add(1, 2.34) 
+ ```
+
+ Because "T" is first inferred as "int" then "float".
+ * All template parameters should either be manually specified by the caller (with \[...\]) or inferred with function's parameters.
+
+## 8.4 Variadic template and function
+
+### 8.4.1 Variadic template
+
+Sometimes it is useful to let templates have variable number of template parameters. For example, Birdee's standard library provides the "tuple" template struct which can combine value of multiple types in one variable. Here is an example for using "tuple":
+
+```vb
+import tuple:tuple
+dim a as tuple[int,float,string]
+a.v0 = 1 #v0 is int
+a.v1 = 3.14 #v1 is float
+a.v2 = "hello" #v2 is string
+
+dim b as tuple[float,int]
+b.v0 = a.v1 #v0 is int
+b.v1 = a.v0
+```
+
+The "tuple" template can accept any number of argument types. In the example, we use two instances of tuple, with arguments "int,float,string" and "float,int".
+
+The definition of the tuple template is something like:
+
+```vb
+struct tuple[...]
+	#detailed definition omitted
+end
+```
+
+Here the ellipsis "..." in the template parameter list lets the compiler know that the template is a variadic template. And the "..." accepts any number of template arguments.
+
+You can still declare template parameters even if there is the ellipsis ("...") in the parameter list. However, the ellipsis ("...") should appear at the end of the parameter list.
+
+```vb
+# an example of declaring template parameters with "..."
+struct vararg_struct[T1,T2,...]
+
+end
+
+# the following code won't compile
+struct vararg_struct_bad[...,T1,T2]
+
+end
+```
+
+You can use the compile-time scripts to get the argument types in "..." within a template instance, by Python code:
+
+```python
+targs = get_cur_class().template_instance_args
+for targ in targs:
+	...
+```
+
+Compile-time scripts will be discussed soon later.
+
+### 8.4.2 Variadic function
+
+The ellipsis "..." can also be used in function parameter list. Moreover, you can use "..." in function's parameter to let the function accept variable number of parameters. For example, a function template that returns the sum of all arguments can be:
+
+```vb
+func addn[...](...) as int
+	return {@
+arr_args=[]
+for arg in get_cur_func().proto.args:
+	arr_args.append(arg.name)
+set_ast(expr(" + ".join(arr_args)))
+@}
+end
+```
+
+The code between "{@" and "@}" is the compile time Python script. The script expands "..." and returns an expression that adds the parameters all. We use function to add any number of values:
+
+```vb
+addn(1,2,3,4)
+addn(1,2)
+```
+
+How does variadic function works? It is based on template type parameter deduction. When you call the function "addn" with "addn(1,2,3,4)", the "..." in the function parameter will be assigned with types "int,int,int,int". Then the ellipsis in the template parameter will be matched with the ellipsis in the function parameter. So the actual function to be generated in this example will be "addn[int,int,int,int]".
+
+Another way to use variadic function is to use it in a member function of variadic template class/struct. For example, you can define a member function in "tuple" to set all fields in a tuple object:
+
+```vb
+struct tuple[...]
+	#detailed definition omitted
+	function set(...) 
+		#detailed code omitted
+	end
+end
+```
+
+For a tuple type "tuple\[int,float\]", the member function "set" will be expanded as
+
+```vb
+	function set(___vararg0 as int, ___vararg1 as float) 
+		#detailed code omitted
+	end
+```
+
+Some rules for variadic functions should be followed:
+ * Birdee creates an local varaible for each of the arguments of "..." in the function parameter, with names "\_\_\_vararg0", "\_\_\_vararg1", "\_\_\_vararg2", ... (starting with three underscores "\_"). 
+ * Only template functions with variadic template parameters can have variadic function parameters.
+ * The ellipsis should only appear in the end of function's parameter list.
+
+### 8.4.3 Named variadic parameter
+
+It is possible to create a variadic member function in a variadic class template. In the last section, we have already shown an example of using "..." in non-template function parameter to expand the variadic template parameters of the parent class. It is also allowed to create a variadic template function in a variadic class template. For example,
+
+```vb
+class cls[...]
+	public function f[...](...)
+	end
+end
+```
+
+In this example, which ellipsis will be expanded in the ellipsis in the function parameter? In this case, Birdee will expand the template argument of function "f" to the parameter list. That is, "new cls[int].f[string]" will have a parameter type of "string". However, what if we want to expand the "..." in the function parameter using the class template parameters? Thus, we introduce named variadic parameter. An identifier can follow the "..." in template parameter lists and function parameter lists to specify which ellipsis the function parameter will be expanded as.
+
+```vb
+class cls[...CArg]
+	public function f[...FArg](...CArg)
+	end
+	public function f2[...FArg](...FArg)
+	end
+end
+dim obj = new cls[boolean]
+obj.f[string](true)
+obj.f2[string]("hello")
+```
+
+If a named function parameter ellipsis is expanded, it will first find a matched name in the current function template's named ellipsis. If no match, it will search for its name in 
+the current class/struct's named ellipsis. If still no match, an compile error occurs.
+
+If a named function parameter ellipsis is expanded, it will first try to match current function template's ellipsis. If current function is not a template instance, it will search match current class/struct's ellipsis.
+
+## 8.5 Notes on Templates
 
 Once users "call" a template with arguments, the compiler will instantiate an instance of the template. The template instance will be created only once for the same arguments to the placeholders in the same module. An instance of template will create an independent segment of code and data structures that is not shared by other instances.
 
