@@ -63,8 +63,13 @@ Table of Contents
    * [11. Functional Programming](#11-functional-programming)
       * [11.1 Function variables](#111-function-variables)
       * [11.2 Closures](#112-closures)
+         * [11.2.1 Binding objects with methods using closures](#1121-binding-objects-with-methods-using-closures)
+   * [12. Exception handling](#12-exception-handling)
+      * [12.1 Exception handling basics](#121-exception-handling-basics)
+      * [12.2 Hardware generated exceptions](#122-hardware-generated-exceptions)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 
 # Birdee Language Mannual
 
@@ -1685,22 +1690,22 @@ addressof(lvalue)
 
 You can apply "addressof" on any "LValues", which have an address in the run time. Basically, variables and fields of class objects are LValues. Note that you can apply addressof on fields of structs only when the struct object itself is an LValue.
 
-You can convert a reference to an object to raw pointer by "pointerto" keyword:
+You can convert a reference to an object to raw pointer by "pointerof" keyword:
 
 ```vb
-pointerto(reference)
+pointerof(reference)
 ```
 
 The "reference" here is any valid reference expression (array or class objects).
-"addressof" and "pointerto" has different meanings. "addressof" gets the address of the variable itself. And "pointerto" gets the address of the object that the expression points to.
+"addressof" and "pointerof" has different meanings. "addressof" gets the address of the variable itself. And "pointerof" gets the address of the object that the expression points to.
 
 ```vb
 dim a as string = "hi"
 dim p_a = addressof(a) # "p_a = &a" in C++
-dim p_hi = pointerto(a) # "p_hi = (void*)a" in C++
+dim p_hi = pointerof(a) # "p_hi = (void*)a" in C++
 ```
 
-You can get the pointer to the "real" data buffer of some built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerto on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
+You can get the pointer to the "real" data buffer of some built-in data structures. Birdee "string" and arrays has "getRaw" method to get the pointer of the internal buffer. Using pointerof on string and arrays to get "char\*" or "int\*" may not work correctly as you have expected! 
 
 ## 10.2 Calling Birdee from C/C++
 
@@ -1894,3 +1899,135 @@ How are closures implemented in Birdee? When a parent function finds that its lo
 
 As we can see, the default implementation of closure makes the parent function allocate the captured variables on the heap, which could be a performance concern. Sometimes the inner functions of a function are only used in the parent function, and the inner function closure is never used by any non-ancestor functions, we can allocate the the captured variables on the stack. Only if you are sure about it, you can use the "stack\_capture" annotation on the parent function to make faster closures.
 
+### 11.2.1 Binding objects with methods using closures
+
+Closures can be used to hold a reference to an object with a method. The expression 
+
+```vb
+object_expression.member_function
+```
+
+can be automatically converted to a closure of the same prototype of the member function. For example, the "string" class has a member function "getRaw", you can bind a string with the function by:
+
+```vb
+dim str = "hello"
+dim funct as closure () as pointer = str.getRaw # note: no "()" here
+funct() # the same effect as "str.getRaw()"
+```
+
+# 12. Exception handling
+
+## 12.1 Exception handling basics
+
+Exceptions means that the program enters an uncommon state at the run time. Exceptions may occur when the program has encountered some errors like dereferencing null or dividing by 0:
+
+```vb
+dim a as string = null, b as int = 0
+println(a) 
+dim c = 32/b
+```
+
+Birdee programmers can also manually generate an exception in their Birdee code. Let's first consider what the program will be like without exceptions. For example, if we need to write a program that checks the communication with a server. We are given a function "send\_msg" that can send a message to the server. If sending message fails, "send\_msg" returns false. If successful, it returns true. We are required to send 4 messages to the server. If any one of the message fails, we must print "Connection Down". The program will be:
+
+```vb
+if send_msg()==false then
+	println("Connection Down")
+else if send_msg()==false then
+	println("Connection Down")
+else if send_msg()==false then
+	println("Connection Down")
+end
+```
+
+There are three nested "if-else", making the program less readable. We will see later how exceptions can simplify the program.
+
+To throw an exception, you can create a class object and use the "throw" keyword to raise the exception.
+
+```vb
+throw {exception_object}
+```
+
+The class of "exception\_object" must be annotated "enable\_rtti" when defined. For example,
+
+```vb
+@enable_rtti
+class SomeException
+	public msg as string
+	public __init__(msg as string) => this.msg = msg
+end
+
+func sss()
+	throw new SomeException("hello")
+end
+```
+
+To handle an exception, you must put the code that may throw an exception in a "try" block, and put the code that handles the exception in "catch" blocks. The syntax of "try-catch" error handling is:
+
+```vb
+try
+	...
+catch {exception_object_name} as {exception_type}
+	...
+catch {exception_object_name} as {exception_type}
+	...
+...
+end
+```
+
+The code between "try" and the first "catch" is the "try block". The one "try" can be followed by at least one "catch" block. Each catch block has a "exception\_type". Once an exception is thrown in the try block, the type of the throw exception object will be checked against the "exception\_type" of each of the catch blocks. If a catch block's "exception\_type" is the same class or the super class of the throw exception object, this catch block will be executed. And you can access the thrown exception object with variable "{exception\_object\_name}". If no catch-block is matched with the thrown exception, the exception will be handled recursively by the current function's caller's try-catch blocks (if any). If still no catch-block is matched, the program will be terminated. 
+
+Note that if an exception is throw, the program will jump to the matched catch block, and will not execute the code after the execption. After a catch block is executed, the program will continue its execution at the end of the matched try-catch block.
+
+In the above example of checking server communications, we can improve the program by using exceptions. Now if it fails to send the message, the function "send\_msg" will throw an exception of type "connect\_error".
+
+```vb
+try
+	send_msg()
+	send_msg()
+	send_msg()
+catch e as connection_error
+	println("Connection Down")
+end
+```
+
+## 12.2 Hardware generated exceptions
+
+In the above section, we have shown two kinds of exceptions that can be thrown by the hardware: Memory access exception and Zero Division. You can catch these two exceptions with exception class "mem\_access\_exception" and "zero\_div\_exception", respectively.
+
+```vb
+func test()
+	dim a as string=null
+	println(a)
+end
+
+
+func wrapper1()
+	try
+		test()
+	catch e as mem_access_exception
+		println("Caught SEGV")
+	end
+end
+
+wrapper1()
+wrapper1()
+wrapper1()
+
+func test2[T]() as T
+	dim a as T = 0
+	return 2/a
+end
+
+
+func wrapper2[T,STR as string]()
+	try
+		test2[T]()
+	catch e as div_zero_exception
+		println(STR)
+	end
+end
+
+wrapper2[int,"int"]()
+wrapper2[int,"int"]()
+wrapper2[int,"int"]()
+```
