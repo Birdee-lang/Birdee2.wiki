@@ -1974,7 +1974,7 @@ catch {exception_object_name} as {exception_type}
 end
 ```
 
-The code between "try" and the first "catch" is the "try block". The one "try" can be followed by at least one "catch" block. Each catch block has a "exception\_type". Once an exception is thrown in the try block, the type of the throw exception object will be checked against the "exception\_type" of each of the catch blocks. If a catch block's "exception\_type" is the same class or the super class of the throw exception object, this catch block will be executed. And you can access the thrown exception object with variable "{exception\_object\_name}". If no catch-block is matched with the thrown exception, the exception will be handled recursively by the current function's caller's try-catch blocks (if any). If still no catch-block is matched, the program will be terminated. 
+The code between "try" and the first "catch" is the "try block". The one "try" should be followed by at least one "catch" block. Each catch block has a "exception\_type". Once an exception is thrown in the try block, the type of the throw exception object will be checked against the "exception\_type" of each of the catch blocks. If a catch block's "exception\_type" is the same class or the super class of the throw exception object, this catch block will be executed. And you can access the thrown exception object with variable "{exception\_object\_name}". If no catch-block is matched with the thrown exception, the exception will be handled by the current function's caller's try-catch blocks (if there is any). If no match in the caller's function, the exception will be recursively passed to the related try-catch blocks of functions in the call stack, in the direction from the current function to the top-level code. If still no catch-block is matched, the program will be terminated. 
 
 Note that if an exception is throw, the program will jump to the matched catch block, and will not execute the code after the execption. After a catch block is executed, the program will continue its execution at the end of the matched try-catch block.
 
@@ -1988,6 +1988,72 @@ try
 catch e as connection_error
 	println("Connection Down")
 end
+```
+
+Here is an example that nested try-catch handles one exception:
+
+```
+@enable_rtti
+class E1
+   public dummy as int
+   public str as string
+   public func __init__(str as string) => this.str=str
+   public func print() => println("E1"+str)
+end
+
+@enable_rtti
+class E2
+   public str as string
+   public dummy as int
+   public func __init__(str as string) => this.str=str
+   public func print() => println("E2"+str)
+end
+
+@enable_rtti
+class E3
+   public dummy as int
+   public dummy2 as int
+   public str as string
+   public func __init__(str as string) => this.str=str
+   public func print() => println("E3"+str)
+end
+
+function f1()
+
+   try
+      f2()
+      println("try conti")
+   catch e as E1
+      e.print()
+   catch e as E2
+      e.print()
+   catch e as E3
+      e.print()
+   end
+   println("Continue")
+end
+
+function f2()
+
+   try
+      throw new E3("yo")
+   catch e as E1
+      print("f2")
+      e.print()
+   catch e as E2
+      print("f2")
+      e.print()
+   end
+end
+
+f1()
+```
+
+This example throws an "E3" in f2 and the function f2 cannot handle the exception. The exception will finally be handled by function "f1". So the output of the program will be:
+
+```
+E3yo
+Continue
 ```
 
 ## 12.2 Hardware generated exceptions
