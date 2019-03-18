@@ -35,7 +35,10 @@ Table of Contents
       * [6.4 Access modifier](#64-access-modifier)
       * [6.5 Initialization &amp; destruction](#65-initialization--destruction)
       * [6.6 Operator overloading](#66-operator-overloading)
-      * [6.7 Structs](#67-structs)
+      * [6.7 Class inherit](#67-class-inherit)
+         * [6.7.1 Basic inherit](#671-basic-inherit)
+         * [6.7.2 "super"](#672-super)
+      * [6.8 Structs](#68-structs)
    * [7. Modules and Imports](#7-modules-and-imports)
       * [7.1 Module Import](#71-module-import)
       * [7.2 Symbol Import](#72-symbol-import)
@@ -985,7 +988,8 @@ Note that the type of parameters of methods for operator overloading is not nece
 
 Also note that you can use function templates for operator overloading. Templates will be later introduced.
 
-## 6.7 Class Inherit
+## 6.7 Class inherit
+### 6.7.1 Basic inherit
 Class can inherit another class's public members through class inherit. The inherited class is also called parent class. A class with parent class is usually viewed as a specification of its parent. 
 
 The following codes:
@@ -1034,6 +1038,7 @@ dim bar = !foo
 
 shows an example of class inherit with special member functions. Note that in code "dim foo = new SomeClass", the function __init__() of SomeClass will be automatically called, but __init__() of ParentClass will not! Also, the __del__() of SomeClass will be automatically called when garbadge collected, but __del__() of ParentClass will not. And the code "dim bar = !foo" won't compile because SomeClass does not contain an operator overloading function for !. Even if SomeClass inherits one from ParentClass, the compiler will not automatically call it.
 
+### 6.7.2 "super"
 What if we want the functions in parent be called during above scenarios? We can use the "super" keyword. Similar to "this" keyword, "super" keyword represents a built-in reference inside class. However, "this" refers to the instance itself, while "super" refers to the parent part of the instance. That is to say, we can use "super" keyword to only access the members inherited from parent. 
 
 With "super" keyword, the above code can be modified to:
