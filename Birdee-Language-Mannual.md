@@ -985,7 +985,89 @@ Note that the type of parameters of methods for operator overloading is not nece
 
 Also note that you can use function templates for operator overloading. Templates will be later introduced.
 
-## 6.7 Structs
+## 6.7 Class Inherit
+Class can inherit another class's public members through class inherit. The inherited class is also called parent class. A class with parent class is usually viewed as a specification of its parent. 
+
+The following codes:
+
+```vb
+class ParentClass
+    private a as int
+    public b as int
+    public function get() as int
+        return a
+    end
+end
+class SomeClass : ParentClass
+    public function __init__()
+    end
+    public function get2() as int
+        return b + get()
+    end
+end
+```
+
+define a class named "SomeClass" with a parent class named "ParentClass", and SomeClass inherits member field "b" and member function "get()" from ParentClass, note that member field "a" is not inherited since it's private to ParentClass. Also, SomeClass can access the member it inherits inside class directly, as showed in the example.
+
+Besides, the following code:
+
+```vb
+class ParentClass
+    public function __init__()
+    end
+    public function __del__()
+    end
+    public function __not__() as boolean
+        return true
+    end
+end
+class SomeClass : ParentClass
+    public function __init__()
+    end
+    public function __del__()
+    end
+end
+
+dim foo = new SomeClass
+dim bar = !foo
+```
+
+shows an example of class inherit with special member functions. Note that in code "dim foo = new SomeClass", the function __init__() of SomeClass will be automatically called, but __init__() of ParentClass will not! Also, the __del__() of SomeClass will be automatically called when garbadge collected, but __del__() of ParentClass will not. And the code "dim bar = !foo" won't compile because SomeClass does not contain an operator overloading function for !. Even if SomeClass inherits one from ParentClass, the compiler will not automatically call it.
+
+What if we want the functions in parent be called during above scenarios? We can use the "super" keyword. Similar to "this" keyword, "super" keyword represents a built-in reference inside class. However, "this" refers to the instance itself, while "super" refers to the parent part of the instance. That is to say, we can use "super" keyword to only access the members inherited from parent. 
+
+With "super" keyword, the above code can be modified to:
+
+```vb
+class ParentClass
+    public function __init__()
+    end
+    public function __del__()
+    end
+    public function __not__() as boolean
+        return true
+    end
+end
+class SomeClass : ParentClass
+    public function __init__()
+        super.__init__()
+    end
+    public function __del__()
+        super.__del__()
+    end
+    function __not__() as boolean
+        return super.__not__()
+    end
+end
+
+
+dim foo = new SomeClass
+dim bar = !foo
+```
+
+Then, the code will compile and the special functions of parent will be called automatically.
+
+## 6.8 Structs
 
 Struct is a similar but different concept as class. Structs can be similarly defined as classes. You just need to replace "class" keyword with "struct".
 
@@ -1015,7 +1097,7 @@ Birdee programs can be encapsulated into modules. A module is a collection of fu
 
 When a Birdee program is compiled by the "birdeec" compiler, the source code will be converted into a module, which consists of an object file (which can be linked with C/C++ object files) and a metadata file (\*.bmm file. "bmm" represents "Birdee Module Metadata") which describes the variables, classes and functions of the module. To use a module that already exists, users can use "import" keyword in the Birdee code. Note that a module can "import" multiple existing modules and all "import" should be written at the beginning of the Birdee code before any other top level code. The functions, classes and variables in the top-level of a module are called symbols. After importing a module, the symbols can be used in the current Birdee module. 
 
-There are 4 ways to import a external module.
+There are 4 ways to import an external module.
 
 ## 7.1 Module Import
 
