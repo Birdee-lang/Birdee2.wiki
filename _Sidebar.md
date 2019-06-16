@@ -5,6 +5,7 @@
 * [Script meta programming scratch][meta]
 * [Compiler command line mannual][cmd]
 * [bbuild - Automatic Building tool][bbuild]
+* [Birdee playground (REPL)][playground]
 
 [home]: https://github.com/Birdee-lang/Birdee2/wiki
 [get_started]: https://github.com/Birdee-lang/Birdee2/wiki/Get-started-with-Birdee
@@ -12,3 +13,4 @@
 [meta]: https://github.com/Birdee-lang/Birdee2/wiki/Script-meta-programming-scratch
 [cmd]: https://github.com/Birdee-lang/Birdee2/wiki/Compiler-command-line-mannual
 [bbuild]: https://github.com/Birdee-lang/Birdee2/wiki/bbuild
+[playground]: https://github.com/Birdee-lang/Birdee2/wiki/Birdee-playground-(REPL)
