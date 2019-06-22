@@ -95,7 +95,7 @@ python $BIRDEE_HOME/pylib/bbuild.py -le ./hello -i . -o . hello
 If you are using Windows, you should run the following command in Visual Studio x64 Commmand Prompt. (You can find it in the Visual Studio directory of the start menu.)
 
 ```shell
-python %BIRDEE_HOME%/pylib/bbuild.py -le .\hello.exe -i . -o . hello
+python %BIRDEE_HOME%\pylib\bbuild.py -le .\hello.exe -i . -o . hello
 ```
 
 "bbuild.py" is a high-level tool for Birdee source compiling and linking. You should use Python 3 to run this command. The above command tells the compiler to find the source code in the current directory and put the object files in the current directory too. It also links the object files to an executable binary file at "./hello".
@@ -115,7 +115,7 @@ gcc -o hello hello.o $BIRDEE_HOME/blib/birdee.o $BIRDEE_HOME/lib/libBirdeeRuntim
  
 More command line options for "birdeec" can be found [here](https://github.com/Birdee-lang/Birdee2/wiki/Compiler-command-line-mannual). "birdeec" is the core compiler for Birdee language and it generates object files only. You need to link the object file with other necessary files to generate an executable. Fortunately, our tool bbuild can do these all for you. More details of bbuild can be found [here](https://github.com/Birdee-lang/Birdee2/wiki/bbuild)
 
-
+An simpler way to try and run Birdee code without compiling and linking is to use the Birdee playground. It provides a interactive environment which accepts Birdee code and immediately evaluate the result of it after you press "Enter". More on the playground can be found [here](https://github.com/Birdee-lang/Birdee2/wiki/Birdee-playground-(REPL))
 
 ## 2. Language Basics
 
@@ -1060,7 +1060,7 @@ class SomeClass : ParentClass
     public function __del__()
         super.__del__()
     end
-    function __not__() as boolean
+    public function __not__() as boolean
         return super.__not__()
     end
 end
