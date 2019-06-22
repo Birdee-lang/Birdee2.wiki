@@ -1584,7 +1584,30 @@ As we can see in this example, we can access the type of an expression by the "r
 
 The python scripts of Birdee can import existing Python modules by normal "import" command of python. Note that the directory "$BIRDEE_HOME/pylib" has been added to the python module search path of Python interpreter.
 
-## 9.2 Annotations
+## 9.2 Scopes of the scripts
+
+As we know, variable names in Python are scoped. For example, you cannot use a local variable defined in a Python function in the code outside of the function. Similarly, the embeded scripts of Birdee follows the scopes of the Birdee code.
+
+ * The Python interpreter uses the "context" to manage the mapping from variable names to the actual data.
+ * Once the Birdee code enters a new level of basic block (e.g. the compiler enters a function/the body of "for" loop) or scope (e.g. the class definition), the Python interpreter will copy the Python context (the "name" - "variable" map) of the previous context.
+ * The scripts in the child context (in other words, in the lower level of the scopes) can have access to the names defined in parent Python contexts. But the scripts in the parent context cannot access the names in children context.
+ * The scripts in the same level of Birdee scope/basic block shares the same Python context.
+
+See the following example:
+
+```
+{@a=1@}
+function f()
+   {@print(a)@} # Okay, "a" is defined in the parent context
+   print("Hi") # Birdee code
+   {@b=1@} 
+end
+{@print(b)@} # Error here! "b" is defined in the children context
+``` 
+
+The modules of Birdee has different Python contexts, which means that you cannot directly use the Python names defined in scripts in other Birdee modules. But there is a way to do so and we will introduce it later in this chapter.
+
+## 9.3 Annotations
 
 Annotations can be applied on statements or expressions of Birdee programs. The syntax to use annotation is:
 
@@ -1601,7 +1624,9 @@ or
 @annotation_name expression_or_statement
 ```
 
-In a word, annotations can be used by prepending "@annotation_name" to an expression or statement. The annotation and the annotated code can be separated by a new line or not. You can add multiple annotations to the same part of code (the multiple annotations will be called in the order in the source code). A parsed Birdee program will be translated in the form of AST (Abstract Syntax Tree) form. Each expression or statement is a node of the AST. To process the annotation, in the compile time, the annotated part of code (in the AST node object form) will be applied to the Python function specified by the annotation name. The python function called by an annotation should take a parameter which is an AST node object. We show an example of an annotation that prints the type of the annotated AST node. You should first define or import a python function in an embedded script. Then call it with an annotation in Birdee code.
+In a word, annotations can be used by prepending `@annotation_name` to an expression or statement. The annotation and the annotated code can be separated by a new line or not. You can add multiple annotations to the same part of code (the multiple annotations will be called in the order in the source code). A parsed Birdee program will be translated in the form of AST (Abstract Syntax Tree) form. Each expression or statement is a node of the AST.
+
+To process the annotation, in the compile time, the compiler will evaluate the `annotation_name` as a Python expression. The `annotation_name` can be a Python function name, a call to a Python function generator or any Python code that returns a callable Python object. The annotated part of code (in the AST node object form) will be applied to the Python function specified by the annotation name. The python function or callable object called by an annotation should take a parameter which is an AST node object. We show an example of an annotation that prints the type of the annotated AST node. You should first define or import a python function in an embedded script. Then call it with an annotation in Birdee code.
 
 ```vb
 {@
@@ -1619,6 +1644,16 @@ dim var as int
 
 @show_ast
 func1()
+
+{@
+def show_ast2(prefix):
+   return lambda node: print(prefix + type(node))
+@}
+
+@show_ast2("prefix")
+function func2()
+   println("hello")
+end
 ```
 
 After compiling the above code, the compiler will print "FunctionAST", "VariableSingleDefAST" and "CallExprAST" to its stdout. Note that the three annotations are executed in the same order as they are used in the Birdee source code. In the example, we first define a python function named "show\_ast" in the script. It has one argument which is the annotated AST node. Here we simply get and print the type of the AST node with python's built-in keyword "type" and "print". Then in the Birdee part of code, we apply the annotation "show\_ast" on a function definition, a variable definition and a function call expression. Finally, after compiling the code, we can see the type names of these AST nodes.
@@ -1657,7 +1692,65 @@ We first define a python function. It accepts a single variable definition (Vari
 
 We apply the annotation on a single variable definition "a" and multiple definitions "b" and "c". Since variable "c" already has an initializer, the annotation has no effect on it. For variables "a" and "b", they will have an initial value "(null)" after the annotation has been applied.  
 
-## 9.3 Generative script
+If you apply an annotation on a template, the corresponding Python function will not be called with the template AST, but when each of the instance of the template is constructed, the Python function will be called on the instance AST.
+
+Please be careful on how Birdee compiler split the annotation from the annotated Birdee code. The annotation starts from "@" and ends at the first encountered space (" ") or newline. So if your annotation contains a space, the code will not work as expected. For example, the following code will not compile, because there is a space in "The prefix":
+
+```
+{@
+def show_ast2(prefix):
+   return lambda node: print(prefix + type(node))
+@}
+
+@show_ast2("The prefix")
+function func2()
+   println("hello")
+```
+
+## 9.4 Init scripts and importing as modules
+
+By default, Birdee will dispose all embeded Python scripts which are not in templates. So the following module will compile, but will not function:
+
+```
+{@
+def somefunction(ast):
+   pass
+@}
+
+@somefunction
+func hello[T](h as T)
+
+end
+```
+
+If we compile the above code in a Birdee module "hello" and we import "hello" in another module, a Python error will be thrown, saying that the name "somefunction" is not found. The cause is that the script in the top level that defines the function is lost. To preserve the script, you should add an annotation `init_script` on the embeded scripts. Note that `init_script` is a special annotation defined by Birdee compiler, so you cannot create a user-defined annotation with the same name. `init_script` can only be applied on top-level embeded scripts. Otherwise, the compiler will fail on the program.
+
+You can mark multiple top-level scripts as `init_script`, the scripts will be executed after it is imported by other modules. The multiple scriptts will be executed in the original order defined in the source code. The above code can be modified to work:
+
+```
+@init_script
+{@
+def somefunction(ast):
+   pass
+@}
+...
+```
+
+Remind that the different modules in Birdee have independent Python contexts. Even after importing a module, the init scripts will not affect the Python context in the current module. So in the above example, the function "somefunction" can only be used in the scripts in the module "hello". However, you can import the Python names defined in other modules' init scripts by importing them:
+
+```
+import hello
+
+{@from hello import somefunction@}
+
+@somefunction
+function a()
+end
+```
+
+In the above example, the init scipts of the module `hello` is imported as a Python module by the line `{@from hello import somefunction@}`. The module names of the Python modules can be derived from the names of Birdee modules where the scripts are defined. You just need to replace the "." in the Birdee module names with "\_0". For example, for Birdee module "org.birdee.a", its corresponding Python module is `org_0birdee_0a`. 
+
+## 9.5 Generative script
 
 It is an interesting feature that the Birdee compiler itself can be used as an python library. Python programs can use Birdee to generate Birdee programs. We call these python programs "generative scripts". There are two ways to use Birdee in python generative scripts. The first way is to use Birdee compiler in Python interpreter mode. You need to add a switch "-s" to the command line parameter of Birdee compiler to activate this mode. When "-s" switch is given, the compiler will treat the input file as an Python program and run the input script with Python interpreter. The second way to run generative scripts is to simply run the standard python interpreter and import the module "birdeec" in the python code. Note that the Birdee binary library for python binding must be available in Python's library search path. And the library file must be named "birdeec.so" (on linux) or "birdeec.pyd" (on Windows). All APIs used in embedded scripts that are discussed above can also be used in generative scripts. Birdee compiler exposes some APIs that are only available for generative scripts. They are designed for compiler control. Here is an simple example of a generative script.
 
