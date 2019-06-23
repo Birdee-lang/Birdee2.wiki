@@ -1072,7 +1072,78 @@ dim bar = !foo
 
 Then, the code will compile and the special functions of parent will be called automatically.
 
-## 6.8 Structs
+## 6.8 Run Time Type Information (RTTI)
+
+You can get the type information of an object at the run time, as long as the type of the object has Run Time Type Information (RTTI) enabled. The RTTI describes the name and the inherience information of a class. By default, RTTI will not be generated for classes unless the classes has virtual functions. You can manually enable RTTI on a class by adding "@enable_rtti" before the "class" keyword of a class. The following example shows three classes with RTTI. Note that classes with virtual functions automatically include RTTI. 
+
+```vb
+@enable_rtti
+class A
+end
+
+class B
+   @virtual public function b()
+   end
+end
+
+class C
+   public c as int
+   @virtual public function b()
+   end
+end
+```
+
+
+Note that if a class has RTTI enabled, all classes extending (inheriting from) it will be automatically marked RTTI-enabled. If a class is manually marked `enable_rtti`, either it has no parent class, or it should extend a class with RTTI.
+
+Given an expression, the RTTI data can be fetched by the keyword `typeof`. The returned value of `typeof(some_expression)` is an object of class `type_info`, which contains the RTTI of the class of the expression. The class `type_info` has a method to get the name of the class - `get_name`, and it has a method
+
+`public function is_parent_of(child as type_info) as boolean`
+
+to check if another class (represented by RTTI) is inherited from the current class. Also, the `type_info` class has a method 
+
+`public function get_parent() as type_info `
+
+to get RTTI of the parent class. If a class has no parent class, the method returns null. See the following example:
+
+```vb
+dim a as B = new C
+println(typeof(a).get_name()) # should print "XXXX.C"
+println(typeof(a).get_parent().get_name()) # should print "XXXX.B"
+```
+
+The variable "a" is declared as an object in class B. But it is assigned with an instance of class C. Using `typeof` operator, we can get the exact type of the variable "a".
+
+The `typeof` operator will execute the expression and extract the reference to the RTTI object at the run time. The expressions to be evaluated by `typeof` should be of classes with RTTI, otherwise the compiler will throw an error.
+
+A unique RTTI object will be created for each different class. Class template instances are different classes with different RTTIs.  
+
+Given a type, the RTTI can be fetched by a special function `get_type_info[T]` defined in module `rtti`. You can import this function by `import rtti:get_type_info`. You need to replace `T` with the class you need to fetch for RTTI. `T` can only be classes with RTTI.
+
+RTTI is useful when a variable is assigned with a subclass of the class which the variable is defined. Developers may want to check if the variable really holds an object in a subclass. Since RTTI for a class is unique, we can compare the references of `type_info` (RTTI) by `===` to check that:
+
+```vb
+import rtti:get_type_info
+dim a as B = new C
+if typeof(a)===get_type_info[C]() then
+   println("the variable a is of class C")
+end
+```
+
+The subclass checking and safe down-casting can be done with RTTI. Birdee provides the function `dyn_cast` in the module `rtti` to safely convert a superclass reference to a subclass reference.
+
+```vb
+import rtti:dyn_cast
+dim a as B = new C
+dim c as C = dyn_cast[C](a)
+priintln(int2str(c.c))
+```
+
+The above code converts a variable "a" of superclass "B" to variable "c" of subclass "C", using `dyn_cast[C]`. The function `dyn_cast[C]` will convert the reference in the parameter to a reference of class "C". If the object pointered by the given parameter is not an instance of "C" or subclass of "C", `dyn_cast[C]` will return null. You can replace 'C' here with other classes with RTTI. `dyn_cast[...]` is a system provided function, which internally compares the RTTIs of the classes.
+
+Enabling RTTI has some overhead in space. If a class has RTTI, all of its instance has one additional hidden member pointing to the `type_info` object of the class.
+
+## 6.9 Structs
 
 Struct is a similar but different concept as class. Structs can be similarly defined as classes. You just need to replace "class" keyword with "struct".
 
@@ -1092,7 +1163,9 @@ If a class/struct, say "A", has a class, say "B", member variable, the class/str
 
 So you should be careful when the struct has many fields - copying these structs involves large amounts of memory copying.
 
-Operator overloading is supported in structs.
+Some notes on struct:
+ * Operator overloading is supported in structs.
+ * You cannot enable RTTI on struct
 
 Important: The "\_\_del\_\_" methods of structs will not be automatically called when the structs objects are destroyed!
 
@@ -1101,6 +1174,8 @@ Important: The "\_\_del\_\_" methods of structs will not be automatically called
 Birdee programs can be encapsulated into modules. A module is a collection of functions, classes and global variables that can be invoked and used by other Birdee code. A similar concept for Birdee's module is the object files in C/C++ compilation systems. The main difference is that Birdee's modules contains metadata to describe the prototype of the exported functions, the definitions of the classes and the types of the exported variables in the module, while in C/C++, an object file is just a collection of code and variable, and users must write a header file or explicitly declare the variables and functions with "extern" keyword. Such header files are no longer needed in Birdee.
 
 When a Birdee program is compiled by the "birdeec" compiler, the source code will be converted into a module, which consists of an object file (which can be linked with C/C++ object files) and a metadata file (\*.bmm file. "bmm" represents "Birdee Module Metadata") which describes the variables, classes and functions of the module. To use a module that already exists, users can use "import" keyword in the Birdee code. Note that a module can "import" multiple existing modules and all "import" should be written at the beginning of the Birdee code before any other top level code. The functions, classes and variables in the top-level of a module are called symbols. After importing a module, the symbols can be used in the current Birdee module. 
+
+Note that if a module is imported by any syntax above, the top-level code of the imported library will be executed exactly once.
 
 There are 4 ways to import an external module.
 
@@ -1156,8 +1231,21 @@ connect("192.168.0.1",999)
 
 The compiler will automatically import all symbols from some core modules of Birdee, such as "birdee.bmm". "birdee.bmm" contains the core features like "string", "println".
 
+## 7.5 Private symbols
 
-Note that if a module is imported by any syntax above, the top-level code of the imported library will be executed exactly once.
+As we have discussed above, the classes, variables and functions (include function declartions) in the top-level will be exported in a Birdee module, which can be used by other modules. Sometimes, developers do not want to expose the internal classes/variables/functions of a module. In this case, they can add "@private" before the symbols (classes/variables/functions) that they want to hide from other modules. If a symbol is marked "private", other modules cannot access it by importing the module. Here is an example of a module with private symbols:
+
+```vb
+@private dim private_v = 1 #the "private" can be followed by a space
+
+@private
+class someclass #the "private" can be followed by a newline
+
+end
+
+function foo() #by default, it is public
+end
+```
 
 # 8. Templates
 
@@ -1293,7 +1381,7 @@ function add[T](a as T, B as T) as T
 end
 ```
 
-We call the template function with:
+We can call the template function with:
 
 ```vb
 add(1,2)
@@ -1307,15 +1395,15 @@ add[int](1,2)
 
 Template type parameter deduction has some restrictions.
  * It only applies to function templates. 
- * The template parameters to be automatically inferred must be used in the function's parameters, and simply declared as the template parameter. For example, Birdee cannot infer the template parameter "T" in the following code:
+ * The template parameters to be automatically inferred must be used in the function's parameters. The template parameters can be infered even it is in a complex type in the function parameter. For example, Birdee can infer the template parameter "T" in the following code:
  ```vb
 function get[T](a as T[]) as T
 	return a[0]
 end
  ```
 
- Because the function parameter "a" is declared as a complicated type "T\[\]". However, you can use "get\[int\](...)" for the above example.
- * You can manually give some of the template arguments and leave other template arguments to be inferred by Birdee compiler. However, the template parameters to be automatically inferred must the last several template parameters declared in the template's parameter list. For example, if we need a function template to add two values and convert the value to a specific type, the code can be:
+ The function parameter "a" is declared as a complicated type "T\[\]". For the given function parameter `int[]`, the compiler can infer T as int. Besides the array type, the template parameter deduction on closure types and functypes are supported.
+ * You can manually give some of the template arguments and leave other template arguments to be inferred by Birdee compiler. However, the template parameters to be automatically inferred must be the last several template parameters declared in the template's parameter list. For example, if we need a function template to add two values and convert the value to a specific type, the code can be:
 
  ```vb
 function add[RetT,T1,T2](a as T1, B as T2) as RetT
@@ -2154,7 +2242,9 @@ catch {exception_object_name} as {exception_type}
 end
 ```
 
-The code between "try" and the first "catch" is the "try block". The one "try" should be followed by at least one "catch" block. Each catch block has a "exception\_type". Once an exception is thrown in the try block, the type of the throw exception object will be checked against the "exception\_type" of each of the catch blocks. If a catch block's "exception\_type" is the same class or the super class of the throw exception object, this catch block will be executed. And you can access the thrown exception object with variable "{exception\_object\_name}". If no catch-block is matched with the thrown exception, the exception will be handled by the current function's caller's try-catch blocks (if there is any). If no match in the caller's function, the exception will be recursively passed to the related try-catch blocks of functions in the call stack, in the direction from the current function to the top-level code. If still no catch-block is matched, the program will be terminated. 
+The code between "try" and the first "catch" is the "try block". The one "try" should be followed by at least one "catch" block. Each catch block has a "exception\_type". Once an exception is thrown in the try block, the type of the throw exception object will be checked against the "exception\_type" of each of the catch blocks in the order of defined in the source code. If a catch block's "exception\_type" is the same class or the super class of the throw exception object, this catch block will be executed. And you can access the thrown exception object with variable "{exception\_object\_name}". If multiple "catch" blocks can match the exception, only the first "catch" block will be executed.
+
+If no catch-block is matched with the thrown exception, the exception will be handled by the current function's caller's try-catch blocks (if there is any). If no match in the caller's function, the exception will be recursively passed to the related try-catch blocks of functions in the call stack, in the direction from the current function to the top-level code. If still no catch-block is matched, the program will be terminated. 
 
 Note that if an exception is throw, the program will jump to the matched catch block, and will not execute the code after the execption. After a catch block is executed, the program will continue its execution at the end of the matched try-catch block.
 
